@@ -2194,6 +2194,50 @@ const broadcasts: any[] = [
             },
         ],
     },
+    {
+        id: '27S1',
+        label: '2027 Season 1',
+        startDate: '2026-12-15',
+        endDate: '2027-03-02',
+        youTube: [
+            {
+                ...tracks.VIR,
+            },
+            {
+                ...tracks.BRANDS_HATCH,
+            },
+            {
+                ...tracks.ATLANTA_2008_ROAD,
+            },
+            {
+                ...tracks.ROAD_ATLANTA,
+            },
+            {
+                ...tracks.THRUXTON,
+            },
+            {
+                ...tracks.SACHSENRING,
+            },
+            {
+                ...tracks.AUTO_CLUB_COMPETITION,
+            },
+            {
+                ...tracks.ALGARVE,
+            },
+            {
+                ...tracks.HOMESTEAD_MIAMI_ROAD_B,
+            },
+            {
+                ...tracks.NURBURGRING_COMBINED_24H,
+            },
+            {
+                ...tracks.NAVARRA,
+            },
+            {
+                ...tracks.HERMANOS_RODRIGUEZ_GP_HISTORIC,
+            },
+        ],
+    },
 ];
 
 export default broadcasts;

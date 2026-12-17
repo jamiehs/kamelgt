@@ -93,6 +93,16 @@ export const ALGARVE = {
         nissangtpzxt: [],
     },
 };
+export const ATLANTA_2008_ROAD = {
+    title: 'EchoPark Speedway (Atlanta) - Road',
+    alternateTitle: 'EchoPark Speedway (Atlanta) - Road - 2008',
+    aliases: ['Atlanta Motor Speedway', 'Atlanta Road Course'],
+};
+export const AUTO_CLUB_COMPETITION = {
+    title: 'Auto Club Speedway - Competition',
+    alternateTitle: 'Fontana - Competition',
+    aliases: ['Fontana', 'California Speedway'],
+};
 export const BARBER = {
     title: 'Barber Motorsports Park',
     setups: {
@@ -783,6 +793,10 @@ export const MEXICO = {
 };
 export const MEXICO_NATIONAL_HISTORIC = {
     title: 'Autódromo Hermanos Rodríguez - National Historic',
+};
+export const HERMANOS_RODRIGUEZ_GP_HISTORIC = {
+    title: 'Autódromo Hermanos Rodríguez - Grand Prix Historic',
+    alternateTitle: 'Mexico City - Grand Prix Historic',
 };
 export const MIAMI_INTERNATIONAL_AUTODROME = {
     title: 'Miami International Autodrome - Grand Prix',
@@ -2110,6 +2124,8 @@ const trackData = {
     ARAGON_OUTER,
     ARAGON_MOTORCYCLE_GP,
     ALGARVE,
+    ATLANTA_2008_ROAD,
+    AUTO_CLUB_COMPETITION,
     BARBER,
     BARCELONA,
     BARCELONA_HISTORIC,
@@ -2145,6 +2161,7 @@ const trackData = {
     MAGNY_COURS,
     MEXICO,
     MEXICO_NATIONAL_HISTORIC,
+    HERMANOS_RODRIGUEZ_GP_HISTORIC,
     MIAMI_INTERNATIONAL_AUTODROME,
     MID_OHIO,
     MID_OHIO_CHICANE,
