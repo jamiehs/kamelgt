@@ -1990,7 +1990,7 @@ const broadcasts: any[] = [
                 url: 'https://youtu.be/0jM6OvtPcmo?t=589',
             },
             {
-                ...tracks.MEXICO_NATIONAL_HISTORIC,
+                ...tracks.HERMANOS_RODRIGUEZ_NATIONAL_HISTORIC,
                 url: 'https://youtu.be/ZpGraKKrX_w?t=1063',
             },
             {

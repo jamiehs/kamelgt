@@ -44,7 +44,7 @@ const broadcasts: any[] = [
                 url: 'https://youtu.be/0jM6OvtPcmo?t=589',
             },
             {
-                ...tracks.MEXICO_NATIONAL_HISTORIC,
+                ...tracks.HERMANOS_RODRIGUEZ_NATIONAL_HISTORIC,
             },
         ],
     },
@@ -83,7 +83,7 @@ describe('parseSeasonBlocks', () => {
         });
         expect(blocks[1].entries[1]).toMatchObject({ trackKey: 'INTERLAGOS', hasUrl: true });
         expect(blocks[1].entries[2]).toMatchObject({
-            trackKey: 'MEXICO_NATIONAL_HISTORIC',
+            trackKey: 'HERMANOS_RODRIGUEZ_NATIONAL_HISTORIC',
             hasUrl: false,
         });
     });
@@ -92,7 +92,7 @@ describe('parseSeasonBlocks', () => {
         const blocks = parseSeasonBlocks(FIXTURE);
         const entry = blocks[1].entries[2];
         const slice = FIXTURE.slice(entry.start, entry.end + 1);
-        expect(slice).toContain('MEXICO_NATIONAL_HISTORIC');
+        expect(slice).toContain('HERMANOS_RODRIGUEZ_NATIONAL_HISTORIC');
         expect(slice.startsWith('{')).toBe(true);
         expect(slice.endsWith('}')).toBe(true);
     });
@@ -124,7 +124,7 @@ describe('findUnfilledEntry', () => {
 
     it('returns the first unfilled entry and its 1-based round number', () => {
         const result = findUnfilledEntry(blocks[1]);
-        expect(result.entry.trackKey).toBe('MEXICO_NATIONAL_HISTORIC');
+        expect(result.entry.trackKey).toBe('HERMANOS_RODRIGUEZ_NATIONAL_HISTORIC');
         expect(result.roundNumber).toBe(3);
     });
 });
@@ -201,11 +201,11 @@ describe('averageRecentOffset', () => {
 describe('insertUrl', () => {
     it('inserts a url line before the closing brace of a bare entry', () => {
         const blocks = parseSeasonBlocks(FIXTURE);
-        const entry = blocks[1].entries[2]; // MEXICO_NATIONAL_HISTORIC, no existing fields
+        const entry = blocks[1].entries[2]; // HERMANOS_RODRIGUEZ_NATIONAL_HISTORIC, no existing fields
         const updated = insertUrl(FIXTURE, entry, 'https://youtu.be/xyz123?t=456');
 
         expect(updated).toContain(
-            "...tracks.MEXICO_NATIONAL_HISTORIC,\n                url: 'https://youtu.be/xyz123?t=456',\n            },",
+            "...tracks.HERMANOS_RODRIGUEZ_NATIONAL_HISTORIC,\n                url: 'https://youtu.be/xyz123?t=456',\n            },",
         );
         // Untouched entries still present exactly once.
         expect(updated.match(/SEBRING/g)).toHaveLength(1);

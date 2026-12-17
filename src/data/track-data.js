@@ -788,11 +788,9 @@ export const MAGNY_COURS = {
         nissangtpzxt: [],
     },
 };
-export const MEXICO = {
-    title: 'Autódromo Hermanos Rodríguez',
-};
-export const MEXICO_NATIONAL_HISTORIC = {
+export const HERMANOS_RODRIGUEZ_NATIONAL_HISTORIC = {
     title: 'Autódromo Hermanos Rodríguez - National Historic',
+    alternateTitle: 'Mexico City - National Historic',
 };
 export const HERMANOS_RODRIGUEZ_GP_HISTORIC = {
     title: 'Autódromo Hermanos Rodríguez - Grand Prix Historic',
@@ -2159,8 +2157,7 @@ const trackData = {
     LIME_ROCK_WEST_BEND,
     LONG_BEACH,
     MAGNY_COURS,
-    MEXICO,
-    MEXICO_NATIONAL_HISTORIC,
+    HERMANOS_RODRIGUEZ_NATIONAL_HISTORIC,
     HERMANOS_RODRIGUEZ_GP_HISTORIC,
     MIAMI_INTERNATIONAL_AUTODROME,
     MID_OHIO,

@@ -37,9 +37,9 @@ describe('buildTrackIndex', () => {
         expect(result?.exportName).toContain('SNETTERTON');
     });
 
-    it('resolves by alternateTitle fragment (Mexico = Rodriguez)', () => {
+    it('resolves by alternateTitle fragment (Rodriguez)', () => {
         const result = index.resolve('rodriguez');
-        expect(result?.exportName).toContain('MEXICO');
+        expect(result?.exportName).toContain('HERMANOS_RODRIGUEZ');
     });
 
     it('resolves fuji', () => {

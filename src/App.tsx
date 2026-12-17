@@ -1,7 +1,7 @@
 import './App.scss';
 import React from 'react';
 import { initCarScene } from './carScene';
-import Fuse from 'fuse.js';
+import { createBroadcastSearch, BroadcastSearchResult } from './broadcastSearch';
 import Timeslot from './components/Timeslot/Timeslot';
 import Broadcast from './components/Broadcast/Broadcast';
 import Announcement from './components/Announcement/Announcement';
@@ -31,8 +31,7 @@ import {
 
 interface App {
     interval: ReturnType<typeof setInterval>;
-    flattenedBroadcasts: Array<SingleBroadcast>;
-    fuse: Fuse<SingleBroadcast>;
+    searchBroadcasts: (query: string) => BroadcastSearchResult[];
     destroyCarScene: (() => void) | null;
 }
 interface AppState {
@@ -40,7 +39,7 @@ interface AppState {
     broadcastsSeason: string;
     broadcastSearchQuery: string;
 
-    broadcastSearchResults: Fuse.FuseResult<SingleBroadcast>[];
+    broadcastSearchResults: BroadcastSearchResult[];
 }
 
 class App extends React.Component<object, AppState> {
@@ -64,31 +63,7 @@ class App extends React.Component<object, AppState> {
             1000,
         );
 
-        this.flattenedBroadcasts = broadcasts
-            .map((season) => {
-                return season.youTube.map((event: any, index: number) => {
-                    const round = (season.startRound ?? 1) + index;
-                    return {
-                        id: season.id,
-                        label: season.label,
-                        round: round,
-                        title: event.title,
-                        thumbText: event.thumbText,
-                        alternateTitle: event.alternateTitle,
-                        aliases: event.aliases,
-                        url: event.url,
-                    };
-                });
-            })
-            .flat();
-
-        this.fuse = new Fuse(this.flattenedBroadcasts, {
-            keys: ['title', 'alternateTitle', 'aliases'],
-            threshold: 0.2,
-            distance: 200,
-            minMatchCharLength: 1,
-            shouldSort: false,
-        });
+        this.searchBroadcasts = createBroadcastSearch(broadcasts);
     }
     componentWillUnmount() {
         clearInterval(this.interval);
@@ -105,7 +80,7 @@ class App extends React.Component<object, AppState> {
     handleSearch(event: React.ChangeEvent<HTMLInputElement>) {
         this.setState({
             broadcastSearchQuery: event.target.value,
-            broadcastSearchResults: this.fuse.search(event.target.value).reverse(),
+            broadcastSearchResults: this.searchBroadcasts(event.target.value),
         });
     }
 
