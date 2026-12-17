@@ -1060,19 +1060,16 @@ export const NAVARRA = {
 };
 export const NORDSCHLEIFE_INDUSTRIEFAHRTEN = {
     title: 'Nordschleife - Industriefahrten',
-    alternateTitle: 'Nurburgring Nürburgring Nordschleife - Industriefahrten',
+    alternateTitle: 'Nürburgring Nordschleife - Industriefahrten',
 };
 export const NURBURGRING_COMBINED_24H = {
     title: 'Nürburgring Combined - 24H',
-    alternateTitle: 'Nurburgring Combined - 24H',
 };
 export const NURBURGRING_COMBINED_GESAMTSTRECKE_VLN = {
     title: 'Nürburgring Combined - Gesamtstrecke VLN',
-    alternateTitle: 'Nurburgring Combined - Gesamtstrecke VLN',
 };
 export const NURBURGRING_GP = {
     title: 'Nürburgring GP',
-    alternateTitle: 'Nurburgring GP',
     setups: {
         audi90gto: [
             {
@@ -1125,12 +1122,10 @@ export const NURBURGRING_GP = {
 };
 export const NURBURGRING_GP_BES_WEC = {
     title: 'Nürburgring GP BES/WEC',
-    alternateTitle: 'Nurburgring GP BES/WEC',
     setups: NURBURGRING_GP.setups,
 };
 export const NURBURGRING_GP_WITHOUT_ARENA = {
     title: 'Nürburgring GP without arena',
-    alternateTitle: 'Nurburgring GP without arena',
     setups: NURBURGRING_GP.setups,
 };
 export const OKAYAMA = {

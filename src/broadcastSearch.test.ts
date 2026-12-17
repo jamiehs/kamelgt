@@ -4,10 +4,7 @@ import realBroadcasts from './data/broadcasts';
 const SEBRING = { title: 'Sebring' };
 const VIR = { title: 'VIR', alternateTitle: 'Virginia International Raceway' };
 const MIAMI = { title: 'Miami International Autodrome - Grand Prix', aliases: ['MIA'] };
-const NURB_24H = {
-    title: 'Nürburgring Combined - 24H',
-    alternateTitle: 'Nurburgring Combined - 24H',
-};
+const NURB_24H = { title: 'Nürburgring Combined - 24H' };
 const ALGARVE = {
     title: 'Algarve International Circuit - Grand Prix',
     alternateTitle: 'Portimão Circuit - Grand Prix',
@@ -141,6 +138,12 @@ describe('broadcast search against the real data', () => {
     it('finds the 26S1 Hermanos Rodríguez round by "Hermanos" and "rodriguez"', () => {
         expect(realIds('Hermanos')).toContain('26S1 R3');
         expect(realIds('rodriguez')).toContain('26S1 R3');
+    });
+
+    it('finds Nürburgring rounds without the umlaut', () => {
+        const withUmlaut = realIds('Nürburgring');
+        expect(withUmlaut.length).toBeGreaterThan(0);
+        expect(realIds('nurburgring')).toEqual(withUmlaut);
     });
 
     it('finds the 27S1 Grand Prix Historic round by "Mexico"', () => {
