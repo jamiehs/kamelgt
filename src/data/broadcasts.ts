@@ -1929,6 +1929,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.SEBRING,
                 url: 'https://youtu.be/EVnVa7QS41s?t=890',
+                thumb: '/custom-thumbs/25s4-r1-sebring.jpg',
             },
             {
                 ...tracks.MUGELLO,
@@ -1949,6 +1950,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.ROAD_AMERICA,
                 url: 'https://youtu.be/SUajHLcrnO4?t=533',
+                thumb: '/custom-thumbs/25s4-r6-road-america.jpg',
             },
             {
                 ...tracks.BARCELONA_HISTORIC,
