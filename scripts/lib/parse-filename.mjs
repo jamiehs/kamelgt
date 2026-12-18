@@ -43,10 +43,17 @@ function getStem(filename) {
     return stemTokens.join('_').toLowerCase();
 }
 
+// The season a setup is for, from "26S4"-style tokens. When a name holds
+// several, the most recent wins: a reused setup keeps its original season
+// and adds the new one, usually after it ("JdelOlmoVir22S4E-25S4" = built
+// 22S4, reused 25S4) but sometimes before the base setup's name
+// ("JdelOlmoAudiMonzaNC26S1_baselineMonza5_22S1").
 function extractSeason(filename) {
-    const match = filename.match(/(\d{2})[Ss](\d)/);
-    if (!match) return null;
-    return { year: 2000 + parseInt(match[1]), season: parseInt(match[2]) };
+    const matches = [...filename.matchAll(/(\d{2})[Ss]([1-4])/g)];
+    if (matches.length === 0) return null;
+    const keys = matches.map((m) => (2000 + parseInt(m[1])) * 10 + parseInt(m[2]));
+    const newest = Math.max(...keys);
+    return { year: Math.floor(newest / 10), season: newest % 10 };
 }
 
 // The iRacing season a date falls in, as year * 10 + season (26S4 -> 20264).

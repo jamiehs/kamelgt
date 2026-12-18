@@ -7,6 +7,7 @@ import {
     pairSetups,
     extractAuthor,
     looseKey,
+    extractSeason,
 } from '../lib/parse-filename.mjs';
 
 // Mirrors the author dedup key used in fetch-setups.mjs.
@@ -201,6 +202,40 @@ describe('looseKey', () => {
     });
     it('returns null when no season is detectable', () => {
         expect(looseKey('A90_Fuji_Q.sto')).toBeNull();
+    });
+});
+
+describe('extractSeason', () => {
+    it.each([
+        ['maf_mugello_26s4_q0.sto', 2026, 4],
+        ['Lgo26S4_Sandown_Q72.sto', 2026, 4],
+        ['2026S2_RAtlanta_5.sto', 2026, 2],
+        ['DWC_26S2W13_Sebring_R1wet.sto', 2026, 2],
+    ])('%s is %i S%i', (filename, year, season) => {
+        expect(extractSeason(filename)).toEqual({ year, season });
+    });
+
+    // Reused setups keep the original season and add the new one:
+    // "JdelOlmoVir22S4E-25S4" was built in 22S4 and updated in 25S4.
+    it.each([
+        ['JdelOlmoAudiRoadAmerica23S2C_25S4.sto', 2025, 4],
+        ['JdelOlmoVir22S4E-25S4.sto', 2025, 4],
+        ['JdelOlmoAudiInterlagos23S2C_26S1B.sto', 2026, 1],
+        ['audrius_Mid-Ohio30c_24s4_asc26s3.sto', 2026, 3],
+        ['A90_RoadAmerica_24S2_Y_Gijsen_R60_asc4r24s4.sto', 2024, 4],
+        // New season first, then the name of the setup it was based on.
+        ['JdelOlmoAudiMonzaNC26S1_baselineMonza5_22S1.sto', 2026, 1],
+    ])('uses the most recent season in %s', (filename, year, season) => {
+        expect(extractSeason(filename)).toEqual({ year, season });
+    });
+
+    it('ignores impossible season numbers', () => {
+        expect(extractSeason('maf_x_25s7_r0.sto')).toBeNull();
+    });
+
+    it('returns null without a season', () => {
+        expect(extractSeason('Zoldergp19c.sto')).toBeNull();
+        expect(extractSeason('F122_NZXT_Sebring_2-1.sto')).toBeNull();
     });
 });
 
