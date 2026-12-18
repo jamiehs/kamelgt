@@ -280,14 +280,50 @@ export async function grabCandidates(videoUrl, tempDir, { detector = null, log =
         });
         frames.push(...(await Promise.all(batch)).filter(Boolean));
     }
+    const candidates = await scoreCandidates(frames, { detector, log });
+    log(`  ${candidates.length} of ${times.length} frames show racing.`);
+    return candidates;
+}
+
+/**
+ * Car stats for one image, or null when the detector fails on it (logged), so
+ * one bad image can't stop a run: the thumbnail is then judged on colour only.
+ */
+export async function safeCarStats(detector, file, log = () => {}) {
+    try {
+        return carStats(await detector.detect(file));
+    } catch (err) {
+        log(`  Car check failed on ${path.basename(file)}: ${err.message}`);
+        return null;
+    }
+}
+
+/**
+ * Scores grabbed frames, dropping title cards and any frame that can't be
+ * read or detected (logged).
+ * @returns {Promise<{ file: string, seconds: number, score: object, cars: object | null }[]>}
+ */
+export async function scoreCandidates(
+    frames,
+    { detector = null, score = (file) => scoreFrame(readSample(file)), log = () => {} } = {},
+) {
     const candidates = [];
     for (const { file, seconds } of frames) {
-        const score = scoreFrame(readSample(file));
-        if (isTitleCard(score)) continue;
-        const cars = detector ? carStats(await detector.detect(file)) : null;
-        candidates.push({ file, seconds, score, cars });
+        let frameScore;
+        try {
+            frameScore = score(file);
+        } catch (err) {
+            log(`  frame at ${formatTime(seconds)}: ${err.message}`);
+            continue;
+        }
+        if (isTitleCard(frameScore)) continue;
+        let cars = null;
+        if (detector) {
+            cars = await safeCarStats(detector, file, log);
+            if (!cars) continue;
+        }
+        candidates.push({ file, seconds, score: frameScore, cars });
     }
-    log(`  ${candidates.length} of ${times.length} frames show racing.`);
     return candidates;
 }
 
@@ -336,8 +372,12 @@ export async function checkBroadcastThumbnail(
     let cars = null;
     if (detector && carLine !== 'off' && !isTitleCard(score)) {
         const cropped = path.join(tempDir, `${id}-16x9.jpg`);
-        crop(hq3, cropped);
-        cars = carStats(await detector.detect(cropped));
+        try {
+            crop(hq3, cropped);
+            cars = await safeCarStats(detector, cropped, log);
+        } catch (err) {
+            log(`  Car check failed: ${err.message}`);
+        }
     }
     const reason = thumbnailFailure(score, cars, carLine);
     if (!reason) return { status: 'ok', score, cars };

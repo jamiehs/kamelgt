@@ -8,6 +8,7 @@ import {
     isTitleCard,
     thumbnailFailure,
     cropLetterboxArgs,
+    scoreCandidates,
     checkBroadcastThumbnail,
     startSecondsFromUrl,
     thumbFileName,
@@ -228,6 +229,21 @@ describe('checkBroadcastThumbnail', () => {
         expect(existsSync(thumbPath(root))).toBe(false);
     });
 
+    it('judges on colour alone when the detector throws', async () => {
+        const { options, grab } = setup({ score: RACING });
+        const log = vi.fn();
+        const detector = {
+            detect: async () => {
+                throw new Error('ONNX error');
+            },
+        };
+        const crop = (src, dest) => writeFileSync(dest, 'cropped');
+        const result = await checkBroadcastThumbnail(URL, { ...options, detector, crop, log });
+        expect(result).toMatchObject({ status: 'ok', cars: null });
+        expect(grab).not.toHaveBeenCalled();
+        expect(log.mock.calls.flat().join(' ')).toContain('ONNX error');
+    });
+
     it('fails a racing-coloured thumbnail with no cars when a detector is given', async () => {
         const { options, grab } = setup({ score: RACING });
         const detector = { detect: async () => [] };
@@ -251,5 +267,35 @@ describe('cropLetterboxArgs', () => {
         expect(args[args.indexOf('-q:v') + 1]).toBe('2');
         expect(args).toContain('crop=iw:iw*9/16');
         expect(args.at(-1)).toBe('out.jpg');
+    });
+});
+
+describe('scoreCandidates', () => {
+    const RACING = { hue: 90, dominant: 0.2, border: 0.1, brightness: 0.5 };
+    const frames = [
+        { file: 'a.jpg', seconds: 1 },
+        { file: 'b.jpg', seconds: 2 },
+    ];
+
+    it('drops only the frame the detector fails on', async () => {
+        const log = vi.fn();
+        const detector = {
+            detect: async (file) => {
+                if (file === 'a.jpg') throw new Error('bad frame');
+                return [];
+            },
+        };
+        const out = await scoreCandidates(frames, { detector, score: () => RACING, log });
+        expect(out.map((c) => c.file)).toEqual(['b.jpg']);
+        expect(log.mock.calls.flat().join(' ')).toContain('bad frame');
+    });
+
+    it('drops a frame that cannot be read', async () => {
+        const score = (file) => {
+            if (file === 'b.jpg') throw new Error('truncated');
+            return RACING;
+        };
+        const out = await scoreCandidates(frames, { detector: null, score, log: () => {} });
+        expect(out.map((c) => c.file)).toEqual(['a.jpg']);
     });
 });

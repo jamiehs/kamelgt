@@ -27,8 +27,8 @@ import {
     thumbnailFailure,
     youTubeId,
     checkBroadcastThumbnail,
+    safeCarStats,
 } from './lib/thumbnail.mjs';
-import { carStats } from './lib/car-count.mjs';
 import { loadCarDetector, VISION_HINT } from './lib/car-detector.mjs';
 import { interactiveChooser, autoChooser } from './lib/frame-picker.mjs';
 import { readKeepList } from './lib/thumbnail-keep.mjs';
@@ -105,8 +105,12 @@ async function main() {
             let cars = null;
             if (detector && !isTitleCard(score)) {
                 const cropped = path.join(tempDir, `${id}-16x9.jpg`);
-                cropLetterbox(file, cropped);
-                cars = carStats(await detector.detect(cropped));
+                try {
+                    cropLetterbox(file, cropped);
+                    cars = await safeCarStats(detector, cropped, console.warn);
+                } catch (err) {
+                    console.warn(`  Car check failed: ${err.message}`);
+                }
             }
             const reason = thumbnailFailure(score, cars, carLine);
             if (reason) bad.push({ ...t, score, cars, reason });
