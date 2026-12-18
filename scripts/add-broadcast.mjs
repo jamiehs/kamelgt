@@ -5,6 +5,7 @@ import path from 'path';
 import {
     parseSeasonBlocks,
     pickCurrentBlock,
+    pickBlockById,
     findUnfilledEntry,
     titleMatchesRound,
     buildSearchQuery,
@@ -39,8 +40,21 @@ async function main() {
 
     const content = readFileSync(BROADCASTS_PATH, 'utf8');
     const blocks = parseSeasonBlocks(content);
+    // --season 26S4 fills an earlier season instead of the current one.
+    const seasonFlag = process.argv.indexOf('--season');
+    const seasonId = seasonFlag === -1 ? null : process.argv[seasonFlag + 1];
+    if (seasonFlag !== -1 && !seasonId) {
+        console.error('Usage: npm run add-broadcast -- --season <id>   (e.g. 26S4)');
+        process.exit(1);
+        return;
+    }
+    if (seasonId && !pickBlockById(blocks, seasonId)) {
+        console.error(`No season with id ${seasonId} in broadcasts.ts.`);
+        process.exit(1);
+        return;
+    }
     const today = new Date().toISOString().slice(0, 10);
-    const block = pickCurrentBlock(blocks, today);
+    const block = seasonId ? pickBlockById(blocks, seasonId) : pickCurrentBlock(blocks, today);
     if (!block) {
         console.error('No season blocks found in broadcasts.ts.');
         process.exit(1);
@@ -65,7 +79,9 @@ async function main() {
     }
     const channelResults = results.filter((r) => r.uploaderId === CHANNEL_HANDLE);
     const totalRounds = block.entries.length;
-    const matches = channelResults.filter((r) => titleMatchesRound(r.title, roundNumber, totalRounds));
+    const matches = channelResults.filter((r) =>
+        titleMatchesRound(r.title, roundNumber, totalRounds),
+    );
 
     let chosen;
     if (matches.length === 1) {

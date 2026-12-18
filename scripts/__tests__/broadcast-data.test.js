@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import {
     parseSeasonBlocks,
     pickCurrentBlock,
+    pickBlockById,
     findUnfilledEntry,
     titleMatchesRound,
     buildSearchQuery,
@@ -95,6 +96,22 @@ describe('parseSeasonBlocks', () => {
         expect(slice).toContain('HERMANOS_RODRIGUEZ_NATIONAL_HISTORIC');
         expect(slice.startsWith('{')).toBe(true);
         expect(slice.endsWith('}')).toBe(true);
+    });
+});
+
+describe('pickBlockById', () => {
+    const blocks = parseSeasonBlocks(FIXTURE);
+
+    it('returns the block with that season id', () => {
+        expect(pickBlockById(blocks, '26S1')?.id).toBe('26S1');
+    });
+
+    it('ignores case', () => {
+        expect(pickBlockById(blocks, '26s1')?.id).toBe('26S1');
+    });
+
+    it('returns null for an unknown season id', () => {
+        expect(pickBlockById(blocks, '99S9')).toBeNull();
     });
 });
 

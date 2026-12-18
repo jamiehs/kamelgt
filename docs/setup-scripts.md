@@ -117,6 +117,13 @@ writes a timestamped URL into it:
 npm run add-broadcast
 ```
 
+To fill a season that has already ended (e.g. rounds missed before the next
+season started), name it with `--season`. Each run fills one round:
+
+```bash
+npm run add-broadcast -- --season 26S4
+```
+
 **Requires:** [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) on your `PATH`
 (`brew install yt-dlp`). No YouTube API key needed — it uses `yt-dlp`'s
 search support, not the official Data API.

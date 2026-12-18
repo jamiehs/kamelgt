@@ -89,6 +89,12 @@ function pickCurrentBlock(blocks, today) {
     return inRange ?? blocks[blocks.length - 1];
 }
 
+// Returns the block with the given season id (e.g. '26S4'), or null.
+function pickBlockById(blocks, seasonId) {
+    const wanted = seasonId.toUpperCase();
+    return blocks.find((b) => b.id.toUpperCase() === wanted) ?? null;
+}
+
 // Returns the first entry without a url and its 1-based round number, or
 // null if every entry in the block already has one.
 function findUnfilledEntry(block) {
@@ -145,6 +151,7 @@ function insertUrl(content, entry, url) {
 export {
     parseSeasonBlocks,
     pickCurrentBlock,
+    pickBlockById,
     findUnfilledEntry,
     titleMatchesRound,
     buildSearchQuery,
