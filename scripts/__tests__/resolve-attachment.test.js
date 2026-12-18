@@ -28,6 +28,9 @@ describe('ordinary filenames', () => {
         ['F122_NZXT_VIR_1-1_Q.sto', 'VIR'],
         ['26s4-Mugello19c.sto', 'MUGELLO'],
         ['JdelOlmoAudiSuzuka25S3.sto', 'SUZUKA'],
+        // A q stuck on the end marks the qual setup; the track is still in the name.
+        ['RoadAtlanta23S3D2Q.sto', 'ROAD_ATLANTA'],
+        ['JdelOlmoRedBullRing22S4D3Q.sto', 'RED_BULL_RING'],
     ])('%s -> %s', (filename, exportName) => {
         expect(exportOf(filename)).toBe(exportName);
     });

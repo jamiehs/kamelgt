@@ -23,7 +23,8 @@ function resolveAttachment(attachment, trackIndex, schedule) {
         .replace(/\.[^.]+$/, '')
         .split(/[_\-. ]+/)
         .filter(Boolean)
-        .map((t) => t.replace(/\d+[cfCF]$/, '')); // strip temp suffix, e.g. MIA46c -> MIA
+        .map((t) => t.replace(/\d+[cfCF]$/, '')) // strip temp suffix, e.g. MIA46c -> MIA
+        .map((t) => t.replace(/(\d)[qQ]$/, '$1')); // and a qual q: RoadAtlanta23S3D2Q -> ...D2
 
     // folderName -> entry, for tokens that exactly name one track (see
     // trackIndex.resolveStrong). Fuzzy-only hits are kept separately: junk
