@@ -11,6 +11,10 @@ const ALGARVE = {
 };
 const RODRIGUEZ = { title: 'Autódromo Hermanos Rodríguez - National Historic' };
 const NAVARRA = { title: 'Circuito de Navarra' };
+const THE_BEND = {
+    title: 'The Bend',
+    alternateTitle: 'Shell V-Power Motorsport Park at The Bend - GT Circuit',
+};
 
 const fixture = [
     {
@@ -34,7 +38,7 @@ const fixture = [
     {
         id: '27S1',
         label: '2027 Season 1',
-        youTube: [{ ...MIAMI }, { ...NURB_24H }, { ...NAVARRA }],
+        youTube: [{ ...MIAMI }, { ...NURB_24H }, { ...NAVARRA }, { ...THE_BEND }],
     },
 ];
 
@@ -54,6 +58,7 @@ describe('flattenBroadcasts', () => {
             '27S1 R1',
             '27S1 R2',
             '27S1 R3',
+            '27S1 R4',
         ]);
     });
 
@@ -97,6 +102,15 @@ describe('broadcast search', () => {
         expect(search('zzqxv')).toEqual([]);
     });
 
+    it('matches words late in a long alternateTitle', () => {
+        expect(titles('GT Circuit')).toContain('The Bend');
+    });
+
+    it('tolerates a typo', () => {
+        expect(titles('sebrng')).toContain('Sebring');
+        expect(titles('Navara')).toContain('Circuito de Navarra');
+    });
+
     it('does not match an unrelated track', () => {
         expect(titles('Navarra')).toEqual(['Circuito de Navarra']);
     });
@@ -108,7 +122,8 @@ describe('broadcast search', () => {
 
         it('matches an accented title when the query has no accent', () => {
             expect(titles('rodriguez')).toEqual([RODRIGUEZ.title]);
-            expect(titles('Autodromo')).toEqual([RODRIGUEZ.title]);
+            // 'Autodrome' (Miami) is one letter off, so it is allowed to match too.
+            expect(titles('Autodromo')).toContain(RODRIGUEZ.title);
         });
 
         it('matches an accented alternateTitle without the accent', () => {
