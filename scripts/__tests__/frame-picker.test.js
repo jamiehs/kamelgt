@@ -1,0 +1,119 @@
+// @vitest-environment node
+import { describe, it, expect } from 'vitest';
+import { middleOutTimes, parsePickAnswer, autoPick, sheetArgs } from '../lib/frame-picker.mjs';
+
+const half = () => 0.5;
+
+describe('middleOutTimes', () => {
+    // Qualifying starts at 10:00; the race at 25:00 and runs 80 minutes.
+    const start = 600;
+    const duration = 600 + 900 + 4800;
+
+    it('spreads 12 times over the middle half of the race', () => {
+        const times = middleOutTimes(start, duration, 12, half);
+        expect(times).toHaveLength(12);
+        expect(times).toEqual([...times].sort((a, b) => a - b));
+        expect(times[0]).toBeGreaterThanOrEqual(1500 + 1200);
+        expect(times[11]).toBeLessThanOrEqual(1500 + 3600);
+    });
+
+    it('puts each time inside its own slot', () => {
+        const low = middleOutTimes(start, duration, 12, () => 0);
+        const high = middleOutTimes(start, duration, 12, () => 0.999);
+        expect(low[0]).toBe(2700);
+        expect(high[0]).toBe(2899);
+        expect(low[1]).toBe(2900);
+    });
+
+    it('uses a 60-minute race when the length is unknown', () => {
+        const times = middleOutTimes(start, null, 12, () => 0);
+        expect(times[0]).toBe(1500 + 900);
+        expect(times[11]).toBeLessThan(1500 + 2700);
+    });
+
+    it('keeps every time inside a video shorter than the race start', () => {
+        const times = middleOutTimes(3000, 2000, 12, half);
+        expect(times).toHaveLength(12);
+        for (const t of times) {
+            expect(t).toBeGreaterThanOrEqual(0);
+            expect(t).toBeLessThan(2000);
+        }
+    });
+
+    it('takes the count asked for', () => {
+        expect(middleOutTimes(start, duration, 4, half)).toHaveLength(4);
+    });
+});
+
+describe('parsePickAnswer', () => {
+    it('reads a tile number as a 0-based index', () => {
+        expect(parsePickAnswer('3', 12)).toEqual({ kind: 'frame', index: 2 });
+        expect(parsePickAnswer('12', 12)).toEqual({ kind: 'frame', index: 11 });
+    });
+
+    it('reads the letters, ignoring case and spaces', () => {
+        expect(parsePickAnswer(' D ', 12)).toEqual({ kind: 'keep' });
+        expect(parsePickAnswer('a', 12)).toEqual({ kind: 'auto' });
+        expect(parsePickAnswer('S', 12)).toEqual({ kind: 'skip' });
+    });
+
+    it('rejects anything else', () => {
+        for (const bad of ['0', '13', '', 'x', '2.5', '-1', 'da']) {
+            expect(parsePickAnswer(bad, 12)).toBeNull();
+        }
+        expect(parsePickAnswer('5', 4)).toBeNull();
+    });
+});
+
+describe('autoPick', () => {
+    const c = (seconds, count) => ({
+        file: `${seconds}.jpg`,
+        seconds,
+        score: {},
+        cars: count === null ? null : { count, largestShare: 0.1, largestCut: false },
+    });
+
+    it('picks the frame with the most cars', () => {
+        expect(autoPick([c(100, 2), c(200, 7), c(300, 4)], 'empty').seconds).toBe(200);
+    });
+
+    it('treats counts above the cap as equal, so the earlier frame wins', () => {
+        expect(autoPick([c(100, 14), c(200, 20)], 'empty').seconds).toBe(100);
+    });
+
+    it('drops frames that fail the car check', () => {
+        expect(autoPick([c(100, 1), c(200, 0)], 'lonely')).toBeNull();
+        expect(autoPick([c(100, 1), c(200, 0)], 'empty').seconds).toBe(100);
+    });
+
+    it('without a detector, picks the frame nearest the middle time', () => {
+        const picked = autoPick([c(100, null), c(200, null), c(300, null), c(900, null)], 'empty');
+        expect(picked.seconds).toBe(200);
+    });
+
+    it('gives null for no candidates', () => {
+        expect(autoPick([], 'empty')).toBeNull();
+    });
+});
+
+describe('sheetArgs', () => {
+    const tiles = (n) =>
+        Array.from({ length: n }, (_, i) => ({ file: `/t/${i}.jpg`, label: String(i + 1) }));
+
+    it('fills a short last row with black tiles', () => {
+        const args = sheetArgs(tiles(5), '/t/sheet.jpg');
+        const inputs = args.filter((a, i) => args[i - 1] === '-i');
+        expect(inputs.filter((a) => a.startsWith('/t/'))).toHaveLength(5);
+        expect(inputs.filter((a) => a.startsWith('color=black:s=320x180'))).toHaveLength(3);
+        const filter = args[args.indexOf('-filter_complex') + 1];
+        expect(filter).toContain('xstack=inputs=8');
+        expect(filter).toContain('expansion=none');
+        expect(args.at(-1)).toBe('/t/sheet.jpg');
+    });
+
+    it('needs no filler for a full sheet', () => {
+        const args = sheetArgs(tiles(12), '/t/sheet.jpg');
+        expect(args.some((a) => a.startsWith('color=black'))).toBe(false);
+        expect(args[args.indexOf('-filter_complex') + 1]).toContain('xstack=inputs=12');
+    });
+});
