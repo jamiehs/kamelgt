@@ -291,6 +291,15 @@ describe('checkBroadcastThumbnail', () => {
         expect(readdirSync(folder)).not.toContain('cars-01 0h10m00s.jpg');
     });
 
+    it('offers frames for a passing thumbnail when forced', async () => {
+        const { options, grab } = setup({ score: RACING });
+        const choose = vi.fn(async () => ({ kind: 'skip' }));
+        const result = await checkBroadcastThumbnail(URL, { ...options, force: true, choose });
+        expect(result).toMatchObject({ status: 'skipped', reason: 'forced' });
+        expect(grab).toHaveBeenCalled();
+        expect(choose.mock.calls[0][1].reason).toBe('forced');
+    });
+
     it('judges on colour alone when the detector throws', async () => {
         const { options, grab } = setup({ score: RACING });
         const log = vi.fn();

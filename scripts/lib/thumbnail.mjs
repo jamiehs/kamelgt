@@ -511,6 +511,7 @@ export function youTubeId(url) {
  * @param {object | null} [options.detector] from loadCarDetector.
  * @param {'off' | 'empty' | 'lonely'} [options.carLine]
  * @param {Function} [options.choose] interactiveChooser() or autoChooser.
+ * @param {boolean} [options.force] offer frames even when the thumbnail passes.
  * @returns {Promise<{ status: 'ok' | 'fixed' | 'kept' | 'skipped' | 'unfixed',
  *   reason?: string, thumb?: string, score: object, cars: object | null }>}
  *   thumb is the path to put in broadcasts.ts, e.g. '/custom-thumbs/26s4-r10-road-america.jpg'.
@@ -534,6 +535,7 @@ export async function checkBroadcastThumbnail(
         saveThumb = saveSiteThumb,
         archiveRoot = null,
         archiveAlways = false,
+        force = false,
         makeSheet = makeContactSheet,
         progress = quietProgress,
         signal,
@@ -556,7 +558,8 @@ export async function checkBroadcastThumbnail(
             log(`  Car check failed: ${err.message}`);
         }
     }
-    const reason = thumbnailFailure(score, cars, carLine);
+    // force: the person running the script disagrees with a pass.
+    const reason = thumbnailFailure(score, cars, carLine) ?? (force ? 'forced' : null);
     if (!reason && !(archiveRoot && archiveAlways)) return { status: 'ok', score, cars };
 
     if (reason) {

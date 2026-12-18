@@ -6,6 +6,8 @@
 //   npm run fix-thumbnails                    every season, automatic picks
 //   npm run fix-thumbnails -- --season 26S4   one season
 //   npm run fix-thumbnails -- --season 26S4 --round 6   one broadcast
+//   npm run fix-thumbnails -- --season 26S4 --round 6 --pick --force
+//                                             pick even though the check passes
 //   npm run fix-thumbnails -- --pick          choose each from a contact sheet
 //   npm run fix-thumbnails -- --dry-run       list them, change nothing
 //   npm run fix-thumbnails -- --cars lonely   also fail one-car frames
@@ -52,11 +54,18 @@ function flagValue(name) {
 async function main() {
     const dryRun = process.argv.includes('--dry-run');
     const pick = process.argv.includes('--pick');
+    const force = process.argv.includes('--force');
     const seasonId = flagValue('--season')?.toUpperCase() ?? null;
     const roundFlag = flagValue('--round');
     const round = roundFlag === null ? null : Number(roundFlag);
     if (round !== null && (!seasonId || !Number.isInteger(round) || round < 1)) {
         console.error('--round needs a round number and a --season, e.g. --season 25S4 --round 6');
+        process.exit(1);
+    }
+    if (force && !seasonId) {
+        console.error(
+            '--force needs a --season (and usually a --round), e.g. --season 25S4 --round 4',
+        );
         process.exit(1);
     }
     const carLine = flagValue('--cars') ?? 'empty';
@@ -123,7 +132,8 @@ async function main() {
                     progress.log(`  ${name}: car check failed: ${err.message}`);
                 }
             }
-            const reason = thumbnailFailure(score, cars, carLine);
+            // --force: offer frames even when the check passes.
+            const reason = thumbnailFailure(score, cars, carLine) ?? (force ? 'forced' : null);
             if (reason) bad.push({ ...t, score, cars, reason });
             checking.tick();
         }
@@ -131,7 +141,11 @@ async function main() {
         console.log(`${bad.length} fail:`);
         for (const b of bad) {
             const detail =
-                b.reason === 'title-card' ? describeScore(b.score) : `${b.cars.count} cars`;
+                b.reason === 'title-card'
+                    ? describeScore(b.score)
+                    : b.cars
+                      ? `${b.cars.count} ${b.cars.count === 1 ? 'car' : 'cars'}`
+                      : 'no car check';
             console.log(`  ${b.seasonId} R${b.index + 1} ${b.trackKey}  ${b.reason} (${detail})`);
         }
         if (dryRun || bad.length === 0) return;
@@ -157,6 +171,7 @@ async function main() {
                     carLine,
                     archiveRoot: ARCHIVE_DIR,
                     choose,
+                    force,
                     progress,
                     signal: controller.signal,
                     log: progress.log,
