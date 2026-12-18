@@ -5,6 +5,7 @@
 //
 //   npm run fix-thumbnails                    every season, automatic picks
 //   npm run fix-thumbnails -- --season 26S4   one season
+//   npm run fix-thumbnails -- --season 26S4 --round 6   one broadcast
 //   npm run fix-thumbnails -- --pick          choose each from a contact sheet
 //   npm run fix-thumbnails -- --dry-run       list them, change nothing
 //   npm run fix-thumbnails -- --cars lonely   also fail one-car frames
@@ -27,6 +28,7 @@ import {
     thumbnailFailure,
     youTubeId,
     checkBroadcastThumbnail,
+    thumbnailTargets,
     ARCHIVE_DIR,
     shortError,
     safeCarStats,
@@ -51,6 +53,12 @@ async function main() {
     const dryRun = process.argv.includes('--dry-run');
     const pick = process.argv.includes('--pick');
     const seasonId = flagValue('--season')?.toUpperCase() ?? null;
+    const roundFlag = flagValue('--round');
+    const round = roundFlag === null ? null : Number(roundFlag);
+    if (round !== null && (!seasonId || !Number.isInteger(round) || round < 1)) {
+        console.error('--round needs a round number and a --season, e.g. --season 25S4 --round 6');
+        process.exit(1);
+    }
     const carLine = flagValue('--cars') ?? 'empty';
     if (!CAR_LINES.includes(carLine)) {
         console.error(`--cars must be one of: ${CAR_LINES.join(', ')}`);
@@ -69,24 +77,16 @@ async function main() {
     const detector = carLine === 'off' ? null : await loadCarDetectorShowing(progress);
 
     // Every broadcast with a video, no thumbnail of its own, and not kept.
-    const keep = readKeepList();
-    const targets = [];
-    for (const block of parseSeasonBlocks(readFileSync(BROADCASTS_PATH, 'utf8'))) {
-        if (seasonId && block.id.toUpperCase() !== seasonId) continue;
-        block.entries.forEach((entry, i) => {
-            const id = entry.url && youTubeId(entry.url);
-            if (id && !entry.thumb && !keep.has(id)) {
-                targets.push({
-                    seasonId: block.id,
-                    index: i,
-                    trackKey: entry.trackKey,
-                    url: entry.url,
-                });
-            }
-        });
-    }
+    const targets = thumbnailTargets(parseSeasonBlocks(readFileSync(BROADCASTS_PATH, 'utf8')), {
+        seasonId,
+        round,
+        keep: readKeepList(),
+    });
     if (seasonId && targets.length === 0) {
-        console.log(`No broadcasts to check in ${seasonId}.`);
+        const where = round ? `${seasonId} R${round}` : seasonId;
+        console.log(
+            `No broadcasts to check in ${where} (no video yet, a custom thumbnail already, or kept).`,
+        );
         return;
     }
 

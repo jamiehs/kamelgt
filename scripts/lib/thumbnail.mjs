@@ -472,6 +472,32 @@ function archiveFrames(candidates, folder, makeSheet) {
     makeSheet(sheetTiles(candidates), path.join(folder, 'sheet.jpg'));
 }
 
+/**
+ * The broadcasts to check: those with a YouTube video, no thumbnail of their
+ * own, and not on the keep list, optionally narrowed to a season and round.
+ * @param {{ id: string, entries: object[] }[]} blocks from parseSeasonBlocks.
+ * @returns {{ seasonId: string, index: number, trackKey: string, url: string }[]}
+ */
+export function thumbnailTargets(blocks, { seasonId = null, round = null, keep = new Set() } = {}) {
+    const targets = [];
+    for (const block of blocks) {
+        if (seasonId && block.id.toUpperCase() !== seasonId.toUpperCase()) continue;
+        block.entries.forEach((entry, index) => {
+            if (round && index + 1 !== round) return;
+            const id = entry.url && youTubeId(entry.url);
+            if (id && !entry.thumb && !keep.has(id)) {
+                targets.push({
+                    seasonId: block.id,
+                    index,
+                    trackKey: entry.trackKey,
+                    url: entry.url,
+                });
+            }
+        });
+    }
+    return targets;
+}
+
 export function youTubeId(url) {
     const m = url.match(/(?:youtu\.be\/|[?&]v=|embed\/)([A-Za-z0-9_-]{11})/);
     return m ? m[1] : null;

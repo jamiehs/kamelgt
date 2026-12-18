@@ -182,6 +182,7 @@ cards). This script finds those and replaces them with a frame from the race:
 ```bash
 npm run fix-thumbnails                    # every season, automatic picks
 npm run fix-thumbnails -- --season 26S4   # one season
+npm run fix-thumbnails -- --season 26S4 --round 6   # one broadcast
 npm run fix-thumbnails -- --dry-run       # list the failures, change nothing
 npm run fix-thumbnails -- --pick          # choose each one yourself
 ```

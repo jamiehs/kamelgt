@@ -22,6 +22,7 @@ import {
     grabFrames,
     shortError,
     streamInfoArgs,
+    thumbnailTargets,
     archiveFileName,
     checkBroadcastThumbnail,
     startSecondsFromUrl,
@@ -512,5 +513,44 @@ describe('streamInfoArgs', () => {
         const args = streamInfoArgs('https://youtu.be/abcdefghijk?t=600');
         expect(args[args.indexOf('-f') + 1]).toBe('bv*[protocol=https]');
         expect(args.at(-1)).toBe('https://youtu.be/abcdefghijk');
+    });
+});
+
+describe('thumbnailTargets', () => {
+    const v = (n) => `https://youtu.be/video${String(n).padStart(6, '0')}?t=600`;
+    const blocks = [
+        {
+            id: '25S4',
+            entries: [
+                { trackKey: 'SEBRING', url: v(1) },
+                { trackKey: 'SPA', url: v(2), thumb: '/custom-thumbs/x.jpg' },
+                { trackKey: 'MONZA' },
+                { trackKey: 'ROAD_AMERICA', url: v(4) },
+            ],
+        },
+        { id: '26S1', entries: [{ trackKey: 'DAYTONA', url: v(5) }] },
+    ];
+    const names = (targets) => targets.map((t) => `${t.seasonId} R${t.index + 1}`);
+
+    it('takes every broadcast with a video and no thumbnail of its own', () => {
+        expect(names(thumbnailTargets(blocks))).toEqual(['25S4 R1', '25S4 R4', '26S1 R1']);
+    });
+
+    it('narrows to a season, ignoring case', () => {
+        expect(names(thumbnailTargets(blocks, { seasonId: '25s4' }))).toEqual([
+            '25S4 R1',
+            '25S4 R4',
+        ]);
+    });
+
+    it('narrows to one round of a season', () => {
+        expect(names(thumbnailTargets(blocks, { seasonId: '25S4', round: 4 }))).toEqual([
+            '25S4 R4',
+        ]);
+    });
+
+    it('leaves out kept videos', () => {
+        const keep = new Set(['video000001']);
+        expect(names(thumbnailTargets(blocks, { seasonId: '25S4', keep }))).toEqual(['25S4 R4']);
     });
 });
