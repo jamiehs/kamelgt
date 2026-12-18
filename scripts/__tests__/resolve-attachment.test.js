@@ -150,10 +150,17 @@ describe('message text', () => {
         expect(exportOf('BATHURST_ON_GARBAGE_TIRE.sto')).toBe('BATHURST');
     });
 
-    it('is used when the filename names no track', () => {
-        expect(exportOf('Silverstone_-_R_-_JDS.sto', { message: 'edited brandshatch set' })).toBe(
-            'BRANDS_HATCH',
-        );
+    it("can name another track than the filename's if it's raced this week or next", () => {
+        // jack_jds, posted 2025-02-09 in Brands Hatch week (25S1).
+        const message = 'edited brandshatch set based on the set Audrius provided';
+        expect(exportOf('Silverstone_-_R_-_JDS.sto', { message })).toBeNull();
+        expect(
+            exportOf('Silverstone_-_R_-_JDS.sto', {
+                message,
+                timestamp: '2025-02-09T19:47:00Z',
+                schedule: buildSchedule(),
+            }),
+        ).toBe('BRANDS_HATCH');
     });
 });
 
@@ -185,5 +192,29 @@ describe('past seasons decide the layout', () => {
         ['maf_oulton_26s3_r1.sto', '2026-08-29T10:00:00Z', 'OULTON_PARK_INTL_NO_CHICANES'],
     ])('%s posted %s -> %s', (filename, timestamp, exportName) => {
         expect(exportOf(filename, { timestamp, schedule })).toBe(exportName);
+    });
+});
+
+describe('the message cannot bring in a track the filename rules out', () => {
+    // Cain, 2026-06-27, Silverstone Historic week.
+    const filename = '2026S2_Silverstone_historic_1.sto';
+    const message =
+        'qual idk but these were only barely adjusted off my spa sets, race set felt amazing';
+
+    it('does not file a Silverstone setup under Spa', () => {
+        expect(exportOf(filename, { message })).toBeNull();
+    });
+
+    it('leaves the layout to the schedule', () => {
+        const schedule = buildSchedule();
+        expect(exportOf(filename, { message, timestamp: '2026-06-27T10:00:00Z', schedule })).toBe(
+            'SILVERSTONE_2008_HISTORICAL_GP',
+        );
+    });
+
+    it('still lets the message pick among the layouts the filename allows', () => {
+        expect(
+            exportOf('maf_silver_26s3_r0.sto', { message: 'silverstone 2008 historic sets' }),
+        ).toBe('SILVERSTONE_2008_HISTORICAL_GP');
     });
 });

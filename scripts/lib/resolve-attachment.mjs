@@ -71,6 +71,11 @@ function resolveAttachment(attachment, trackIndex, schedule) {
     }
 
     let candidates = named.size > 1 ? [...named.values()] : fuzzyCandidates;
+    const withFolders = () =>
+        schedule.map((e) => ({
+            ...e,
+            folderName: e.folderName ?? trackIndex.folderFor(e.exportName),
+        }));
 
     if (attachment.messageContent) {
         const hits = trackIndex.resolveAll(attachment.messageContent);
@@ -81,6 +86,24 @@ function resolveAttachment(attachment, trackIndex, schedule) {
             const mentioned = mentionedFolders(attachment.messageContent, trackIndex);
             const picks = candidates.filter((c) => mentioned.has(c.folderName));
             if (picks.length === 1) return { resolved: picks[0], candidates: [], how: 'message' };
+        } else if (candidates.length > 0) {
+            // The filename narrowed it to a few tracks (often layouts of one
+            // venue): the message may choose among them, but can't bring in
+            // another track. Cain's 2026S2_Silverstone_historic_1 says it was
+            // "barely adjusted off my spa sets".
+            const mentioned = mentionedFolders(attachment.messageContent, trackIndex);
+            const picks = candidates.filter(
+                (c) =>
+                    mentioned.has(c.folderName) || hits.some((h) => h.folderName === c.folderName),
+            );
+            if (picks.length === 1) return { resolved: picks[0], candidates: [], how: 'message' };
+            // ...unless that track was raced this week or next: jack_jds's
+            // Silverstone_-_R_-_JDS, posted in Brands Hatch week, is an
+            // "edited brandshatch set".
+            if (hits.length === 1) {
+                const pick = pickBySchedule(hits, attachment.timestamp, withFolders());
+                if (pick) return { resolved: pick, candidates: [], how: 'message' };
+            }
         } else if (hits.length === 1) {
             return { resolved: hits[0], candidates: [], how: 'message' };
         } else if (hits.length > 1) {
@@ -89,11 +112,7 @@ function resolveAttachment(attachment, trackIndex, schedule) {
     }
 
     if (candidates.length > 0) {
-        const withFolders = schedule.map((e) => ({
-            ...e,
-            folderName: e.folderName ?? trackIndex.folderFor(e.exportName),
-        }));
-        const pick = pickBySchedule(candidates, attachment.timestamp, withFolders);
+        const pick = pickBySchedule(candidates, attachment.timestamp, withFolders());
         if (pick) return { resolved: pick, candidates: [], how: 'schedule' };
     }
 
