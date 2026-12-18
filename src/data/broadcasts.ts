@@ -2179,18 +2179,23 @@ const broadcasts: any[] = [
             },
             {
                 ...tracks.DAYTONA_ROAD,
+                url: 'https://youtu.be/ei4W0C99TmM?t=488',
             },
             {
                 ...tracks.SUZUKA,
+                url: 'https://youtu.be/ckN047qoTlk?t=489',
             },
             {
                 ...tracks.ROAD_AMERICA,
+                url: 'https://youtu.be/CGwgSwhQy7w?t=489',
             },
             {
                 ...tracks.ZOLDER,
+                url: 'https://youtu.be/rpFsMuIvRRI?t=487',
             },
             {
                 ...tracks.MUGELLO,
+                url: 'https://youtu.be/OFo-Reyqzpg?t=485',
             },
         ],
     },
