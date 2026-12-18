@@ -275,7 +275,7 @@ for (const [key, rawSetups] of groups) {
         const meta = readMeta(
             path.join(PROJECT_ROOT, 'public/setups', car, resolvedTrack, s.filename),
         );
-        return meta ? { ...s, authorId: meta.authorId } : s;
+        return meta ? { ...s, authorId: meta.authorId, timestamp: meta.timestamp } : s;
     });
 
     const allPairs = pairSetups(setupsWithMeta);

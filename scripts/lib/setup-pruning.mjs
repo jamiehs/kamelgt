@@ -1,32 +1,33 @@
-import { seasonSortKey } from './parse-filename.mjs';
+import { seasonSortKey, seasonFromDate } from './parse-filename.mjs';
 
-// Returns a comparable recency descriptor for a race setup filename — used
-// to rank existing and newly-downloaded candidates together when deciding
-// which ~maxCount to keep. Two-tier, most-trusted first:
-//   tier 2: the season embedded in the filename (e.g. "26S4") — the
-//           semantically meaningful signal for iRacing setups, since car
-//           balance changes between seasons, and available for most files.
-//   tier 1: the real Discord upload timestamp (from a .meta.json sidecar),
-//           used only when no season is embedded in the filename.
-//   tier 0: neither signal is available — there's nothing to justify
-//           keeping this over a candidate we can positively confirm is more
-//           recent, so it ranks lowest.
-function recencyTier(filename, timestamp) {
-    const season = seasonSortKey(filename);
-    if (season !== Infinity) return { tier: 2, value: season };
-    if (timestamp) {
-        const ms = Date.parse(timestamp);
-        if (!Number.isNaN(ms)) return { tier: 1, value: ms };
-    }
-    return { tier: 0, value: 0 };
+// How recent a race setup is, for ranking existing and newly-downloaded
+// candidates together:
+//   season: the season embedded in the filename (e.g. "26S4") when there is
+//           one, since that says when the setup was built (car balance
+//           changes between seasons); otherwise the season it was uploaded
+//           to Discord in. One scale, so a setup posted last month without a
+//           season in its name isn't outranked by one labelled 23S1.
+//   ms:     the upload time, to break ties within a season.
+// Neither signal: season null, ranked lowest.
+function recencyKey(filename, timestamp) {
+    const fromName = seasonSortKey(filename);
+    const ms = timestamp ? Date.parse(timestamp) : NaN;
+    return {
+        season: fromName !== Infinity ? fromName : seasonFromDate(timestamp),
+        ms: Number.isNaN(ms) ? 0 : ms,
+    };
 }
 
-// Higher tier wins; within a tier, higher value (more recent) wins.
+// Most recent first. Unknown season last; within a season, newer upload first.
 function compareRecency(a, b) {
-    const ta = recencyTier(a.filename, a.timestamp);
-    const tb = recencyTier(b.filename, b.timestamp);
-    if (ta.tier !== tb.tier) return tb.tier - ta.tier;
-    return tb.value - ta.value;
+    const ka = recencyKey(a.filename, a.timestamp);
+    const kb = recencyKey(b.filename, b.timestamp);
+    if (ka.season !== kb.season) {
+        if (ka.season === null) return 1;
+        if (kb.season === null) return -1;
+        return kb.season - ka.season;
+    }
+    return kb.ms - ka.ms;
 }
 
 // candidates: Array<{ key: string, filename: string, timestamp: string|null }>
@@ -41,4 +42,4 @@ function selectKeepers(candidates, maxCount) {
     return { keepKeys, dropKeys };
 }
 
-export { recencyTier, compareRecency, selectKeepers };
+export { recencyKey, seasonFromDate, compareRecency, selectKeepers };

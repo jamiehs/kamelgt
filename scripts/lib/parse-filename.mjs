@@ -49,6 +49,23 @@ function extractSeason(filename) {
     return { year: 2000 + parseInt(match[1]), season: parseInt(match[2]) };
 }
 
+// The iRacing season a date falls in, as year * 10 + season (26S4 -> 20264).
+// Seasons start in mid-December (next year's S1), and around 10 March,
+// 9 June and 8 September. Approximate by a few days, which is fine for
+// ranking setups.
+function seasonFromDate(timestamp) {
+    if (!timestamp) return null;
+    const d = new Date(timestamp);
+    if (Number.isNaN(d.getTime())) return null;
+    const year = d.getUTCFullYear();
+    const md = (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); // e.g. 1211 = 11 Dec
+    if (md >= 1210) return (year + 1) * 10 + 1;
+    if (md >= 908) return year * 10 + 4;
+    if (md >= 609) return year * 10 + 3;
+    if (md >= 310) return year * 10 + 2;
+    return year * 10 + 1;
+}
+
 // Returns the alphabetic author prefix from a filename, e.g. "Lgo" from "Lgo26S2_..."
 // Handles both prefix-first ("Lgo26S2_...") and season-first ("26s2_Lgo_...") conventions.
 function extractAuthor(filename) {
@@ -67,12 +84,15 @@ function extractAuthor(filename) {
 
 // Returns a loose pairing key: "<author>|<year><season>" — used as a fallback
 // when exact stem matching fails. Prefers explicit authorId (from sidecar metadata)
-// over the heuristic extractAuthor, which infers from the filename.
-function looseKey(filename, authorId) {
+// over the heuristic extractAuthor, which infers from the filename. The season
+// comes from the filename, or else from the Discord upload date (some
+// uploaders never put a season in their filenames).
+function looseKey(filename, authorId, timestamp = null) {
     const author = authorId ?? extractAuthor(filename);
     const season = extractSeason(filename);
-    if (!author || !season) return null;
-    return `${author}|${season.year}s${season.season}`;
+    const seasonKey = season ? season.year * 10 + season.season : seasonFromDate(timestamp);
+    if (!author || !seasonKey) return null;
+    return `${author}|${Math.floor(seasonKey / 10)}s${seasonKey % 10}`;
 }
 
 function seasonSortKey(filename) {
@@ -88,7 +108,7 @@ function pairSetups(files) {
         ...f,
         ...detectType(f.filename),
         stem: getStem(f.filename),
-        _looseKey: looseKey(f.filename, f.authorId ?? null),
+        _looseKey: looseKey(f.filename, f.authorId ?? null, f.timestamp ?? null),
     }));
 
     const quals = parsed.filter((f) => f.type === 'qual');
@@ -148,4 +168,5 @@ export {
     tokenize,
     extractAuthor,
     looseKey,
+    seasonFromDate,
 };

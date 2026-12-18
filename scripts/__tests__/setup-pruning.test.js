@@ -1,26 +1,63 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { recencyTier, compareRecency, selectKeepers } from '../lib/setup-pruning.mjs';
+import {
+    recencyKey,
+    compareRecency,
+    selectKeepers,
+    seasonFromDate,
+} from '../lib/setup-pruning.mjs';
 
-describe('recencyTier', () => {
-    it('prefers the embedded season over a timestamp (tier 2 beats tier 1)', () => {
-        const withSeason = { filename: 'maf_summit_25s2_r1.sto', timestamp: '2020-01-01T00:00:00Z' };
-        const withOnlyTimestamp = { filename: 'JdelOlmoSummitPointR.sto', timestamp: '2026-09-29T00:00:00Z' };
-        expect(recencyTier(withSeason.filename, withSeason.timestamp).tier).toBe(2);
-        expect(recencyTier(withOnlyTimestamp.filename, withOnlyTimestamp.timestamp).tier).toBe(1);
-        expect(compareRecency(withSeason, withOnlyTimestamp)).toBeLessThan(0); // withSeason ranks first
+describe('seasonFromDate', () => {
+    it.each([
+        ['2026-01-25T12:00:00Z', 20261],
+        ['2026-03-12T12:00:00Z', 20262],
+        ['2026-07-01T12:00:00Z', 20263],
+        ['2026-11-11T12:00:00Z', 20264],
+        ['2026-12-15T12:00:00Z', 20271], // a new year's S1 starts in mid-December
+    ])('%s is season %i', (timestamp, key) => {
+        expect(seasonFromDate(timestamp)).toBe(key);
     });
 
-    it('falls back to timestamp when no season is embedded', () => {
-        const older = recencyTier('SummitPoint22c.sto', '2024-01-01T00:00:00Z');
-        const newer = recencyTier('JdelOlmoSummitPointR.sto', '2026-09-29T00:00:00Z');
-        expect(older.tier).toBe(1);
-        expect(newer.tier).toBe(1);
-        expect(newer.value).toBeGreaterThan(older.value);
+    it('returns null without a usable date', () => {
+        expect(seasonFromDate(null)).toBeNull();
+        expect(seasonFromDate('not a date')).toBeNull();
+    });
+});
+
+describe('recencyKey / compareRecency', () => {
+    it('uses the season in the filename when there is one', () => {
+        expect(recencyKey('maf_sebring_23s3_r.sto', '2025-09-15T00:00:00Z').season).toBe(20233);
     });
 
-    it('ranks lowest (tier 0) when neither season nor timestamp is available', () => {
-        expect(recencyTier('mystery.sto', null).tier).toBe(0);
+    it('uses the upload season when the filename has none', () => {
+        expect(recencyKey('Suzuka_2026.sto', '2026-11-11T00:00:00Z').season).toBe(20264);
+    });
+
+    it('ranks a recent upload without a season above an older labelled setup', () => {
+        // Real 26S4 Suzuka: Noodleguitar's Suzuka_2026.sto (Nov 2026) was
+        // dropped in favour of 23S1/23S4 setups when labelled seasons always
+        // outranked upload dates.
+        const fresh = { filename: 'Suzuka_2026.sto', timestamp: '2026-11-11T00:00:00Z' };
+        const old = { filename: 'A90_Suzuka_23S4_Y_Gijsen_R.sto', timestamp: null };
+        expect(compareRecency(fresh, old)).toBeLessThan(0);
+    });
+
+    it('still ranks an old labelled setup by its label, not by when it was re-posted', () => {
+        const reposted = { filename: 'maf_sebring_23s3_r.sto', timestamp: '2025-09-15T00:00:00Z' };
+        const newer = { filename: 'Daytona4.4buena.sto', timestamp: '2026-01-25T00:00:00Z' };
+        expect(compareRecency(newer, reposted)).toBeLessThan(0);
+    });
+
+    it('breaks a same-season tie by upload date', () => {
+        const a = { filename: 'maf_x_26s4_r0.sto', timestamp: '2026-09-20T00:00:00Z' };
+        const b = { filename: 'other_26S4_R.sto', timestamp: '2026-11-20T00:00:00Z' };
+        expect(compareRecency(b, a)).toBeLessThan(0);
+    });
+
+    it('ranks lowest when neither season nor timestamp is available', () => {
+        const unknown = { filename: 'mystery.sto', timestamp: null };
+        const known = { filename: 'maf_x_21s1_r0.sto', timestamp: null };
+        expect(compareRecency(known, unknown)).toBeLessThan(0);
     });
 });
 
@@ -48,7 +85,9 @@ describe('selectKeepers', () => {
             { key: 'new-26s4-b', filename: 'maf_mosport_26s4_r0.sto', timestamp: null },
         ];
         const { keepKeys, dropKeys } = selectKeepers(candidates, 4);
-        expect(keepKeys).toEqual(new Set(['new-26s4-a', 'new-26s4-b', 'new-25s3', 'existing-23s3']));
+        expect(keepKeys).toEqual(
+            new Set(['new-26s4-a', 'new-26s4-b', 'new-25s3', 'existing-23s3']),
+        );
         expect(dropKeys).toEqual(new Set(['existing-22s3-a', 'existing-22s3-b', 'existing-21s4']));
     });
 
@@ -59,8 +98,16 @@ describe('selectKeepers', () => {
         // pruned from "existing" and kept 100% of "new" unconditionally.
         const candidates = [
             { key: 'existing-26s3', filename: 'maf_summit_26s3_r0.sto', timestamp: null },
-            { key: 'existing-22s4-a', filename: 'A90 - 22S4 - SummitPoint - J Del Olmo - R.sto', timestamp: null },
-            { key: 'existing-22s4-b', filename: 'A90 - 22S4 - SummitPoint - M Olle - R.sto', timestamp: null },
+            {
+                key: 'existing-22s4-a',
+                filename: 'A90 - 22S4 - SummitPoint - J Del Olmo - R.sto',
+                timestamp: null,
+            },
+            {
+                key: 'existing-22s4-b',
+                filename: 'A90 - 22S4 - SummitPoint - M Olle - R.sto',
+                timestamp: null,
+            },
             { key: 'existing-21s4', filename: 'summit-21S4-r2.sto', timestamp: null },
             { key: 'new-21s2', filename: 'A90_SummitPoint_21S2_Y_Gijsen_R.sto', timestamp: null },
             { key: 'new-25s2', filename: 'A90_SummitPoint_25S2_Y_Gijsen_R.sto', timestamp: null },

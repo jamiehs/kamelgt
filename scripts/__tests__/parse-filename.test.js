@@ -218,6 +218,28 @@ describe('pairSetups loose matching', () => {
         expect(pairs[0].race).toContain('R01');
     });
 
+    it('falls back to the upload season when the filenames have none', () => {
+        // Real 26S4 Road America: Ferran Grau's qual is 2-1 and his race 2-2,
+        // and his filenames never carry a season, so the qual was rejected
+        // as orphaned.
+        const files = [
+            {
+                filename: 'F122_NZXT_RoadAmerica_2-1_Q.sto',
+                authorId: 'ferran',
+                timestamp: '2026-11-17T10:00:00Z',
+            },
+            {
+                filename: 'F122_NZXT_RoadAmerica_2-2.sto',
+                authorId: 'ferran',
+                timestamp: '2026-11-17T10:00:00Z',
+            },
+        ];
+        const pairs = pairSetups(files);
+        expect(pairs).toHaveLength(1);
+        expect(pairs[0].qual).toContain('2-1_Q');
+        expect(pairs[0].race).toContain('2-2');
+    });
+
     it('does not loose-pair files from different authors in the same season', () => {
         const files = [
             { filename: 'Lgo26S2_Donington_Q00.sto', authorId: 'user-lgo' },
