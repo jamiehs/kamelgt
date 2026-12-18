@@ -41,6 +41,7 @@
         "sync-setups": "node scripts/sync-setups.mjs",
         "fetch-setups": "node scripts/fetch-setups.mjs",
         "add-broadcast": "node scripts/add-broadcast.mjs",
+        "fix-thumbnails": "node scripts/fix-thumbnails.mjs",
         "format": "prettier --write .",
         "prepare": "git config core.hooksPath scripts/hooks"
     }

@@ -9,6 +9,7 @@ import {
     buildSearchQuery,
     averageRecentOffset,
     insertUrl,
+    insertThumb,
 } from '../lib/broadcast-data.mjs';
 
 const FIXTURE = `import * as tracks from './track-data.js';
@@ -89,6 +90,23 @@ describe('parseSeasonBlocks', () => {
         });
     });
 
+    it('gives each entry its url and thumb, or null', () => {
+        const blocks = parseSeasonBlocks(FIXTURE);
+        expect(blocks[0].entries[0]).toMatchObject({
+            url: 'https://youtu.be/EVnVa7QS41s?t=890',
+            thumb: null,
+        });
+        expect(blocks[1].entries[2]).toMatchObject({ url: null, thumb: null });
+
+        const withThumb = FIXTURE.replace(
+            "url: 'https://youtu.be/vbAXPeQuJss?t=953',",
+            "url: 'https://youtu.be/vbAXPeQuJss?t=953',\n                thumb: '/custom-thumbs/x.jpg',",
+        );
+        expect(parseSeasonBlocks(withThumb)[0].entries[1]).toMatchObject({
+            thumb: '/custom-thumbs/x.jpg',
+        });
+    });
+
     it('entry offsets point back into the original content', () => {
         const blocks = parseSeasonBlocks(FIXTURE);
         const entry = blocks[1].entries[2];
@@ -148,11 +166,15 @@ describe('findUnfilledEntry', () => {
 
 describe('titleMatchesRound', () => {
     it('matches the abbreviated "R<N>" form GSRCBroadcasting actually uses', () => {
-        expect(titleMatchesRound('IMSA Vintage Series | 2026 S3 R10 | Willow Springs Big Willow', 10)).toBe(true);
+        expect(
+            titleMatchesRound('IMSA Vintage Series | 2026 S3 R10 | Willow Springs Big Willow', 10),
+        ).toBe(true);
     });
 
     it('does not let "R1" match round 10', () => {
-        expect(titleMatchesRound('IMSA Vintage Series | 2026 S3 R10 | Willow Springs Big Willow', 1)).toBe(false);
+        expect(
+            titleMatchesRound('IMSA Vintage Series | 2026 S3 R10 | Willow Springs Big Willow', 1),
+        ).toBe(false);
     });
 
     it('still matches the spelled-out "Round N" form', () => {
@@ -160,11 +182,18 @@ describe('titleMatchesRound', () => {
     });
 
     it('does not match unrelated titles', () => {
-        expect(titleMatchesRound('IMSA Vintage, Audi 90 GTO, S3 2026 W11, Oulton Park. Wednesday. iRacing', 11)).toBe(false);
+        expect(
+            titleMatchesRound(
+                'IMSA Vintage, Audi 90 GTO, S3 2026 W11, Oulton Park. Wednesday. iRacing',
+                11,
+            ),
+        ).toBe(false);
     });
 
     it('matches "Opener" for round 1 when totalRounds is given', () => {
-        expect(titleMatchesRound('IMSA Vintage Series | 2026 S4 Opener | Mosport', 1, 12)).toBe(true);
+        expect(titleMatchesRound('IMSA Vintage Series | 2026 S4 Opener | Mosport', 1, 12)).toBe(
+            true,
+        );
     });
 
     it('does not match "Opener" for round 1 without totalRounds (unknown season length)', () => {
@@ -172,19 +201,27 @@ describe('titleMatchesRound', () => {
     });
 
     it('does not match "Opener" for a non-first round even when totalRounds is given', () => {
-        expect(titleMatchesRound('IMSA Vintage Series | 2026 S4 Opener | Mosport', 2, 12)).toBe(false);
+        expect(titleMatchesRound('IMSA Vintage Series | 2026 S4 Opener | Mosport', 2, 12)).toBe(
+            false,
+        );
     });
 
     it('matches "Finale" for the last round when totalRounds is given', () => {
-        expect(titleMatchesRound('IMSA Vintage Series | 2026 S1 Finale | Sonoma Cup Long', 11, 11)).toBe(true);
+        expect(
+            titleMatchesRound('IMSA Vintage Series | 2026 S1 Finale | Sonoma Cup Long', 11, 11),
+        ).toBe(true);
     });
 
     it('does not match "Finale" for a round that is not the last', () => {
-        expect(titleMatchesRound('IMSA Vintage Series | 2026 S1 Finale | Sonoma Cup Long', 10, 11)).toBe(false);
+        expect(
+            titleMatchesRound('IMSA Vintage Series | 2026 S1 Finale | Sonoma Cup Long', 10, 11),
+        ).toBe(false);
     });
 
     it('still matches numeric rounds normally when totalRounds is given', () => {
-        expect(titleMatchesRound('IMSA Vintage Series | 2026 S4 R2 | Summit Point', 2, 12)).toBe(true);
+        expect(titleMatchesRound('IMSA Vintage Series | 2026 S4 R2 | Summit Point', 2, 12)).toBe(
+            true,
+        );
     });
 });
 
@@ -227,5 +264,19 @@ describe('insertUrl', () => {
         // Untouched entries still present exactly once.
         expect(updated.match(/SEBRING/g)).toHaveLength(1);
         expect(updated.match(/INTERLAGOS/g)).toHaveLength(1);
+    });
+});
+
+describe('insertThumb', () => {
+    it('adds a thumb line after an existing url', () => {
+        const entry = parseSeasonBlocks(FIXTURE)[0].entries[1]; // MUGELLO
+        const updated = insertThumb(FIXTURE, entry, '/custom-thumbs/25s4-r2-mugello.jpg');
+
+        expect(updated).toContain(
+            "url: 'https://youtu.be/vbAXPeQuJss?t=953',\n                thumb: '/custom-thumbs/25s4-r2-mugello.jpg',\n            },",
+        );
+        expect(parseSeasonBlocks(updated)[0].entries[1].thumb).toBe(
+            '/custom-thumbs/25s4-r2-mugello.jpg',
+        );
     });
 });

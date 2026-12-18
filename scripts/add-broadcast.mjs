@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync } from 'fs';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
 import { fileURLToPath } from 'url';
 import path from 'path';
 
@@ -11,13 +12,16 @@ import {
     buildSearchQuery,
     averageRecentOffset,
     insertUrl,
+    insertThumb,
 } from './lib/broadcast-data.mjs';
+import { checkFfmpegAvailable, checkBroadcastThumbnail } from './lib/thumbnail.mjs';
 import { checkYtDlpAvailable, searchYouTube } from './lib/yt-search.mjs';
 import { prompt } from './lib/prompt.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 const BROADCASTS_PATH = path.join(PROJECT_ROOT, 'src/data/broadcasts.ts');
+const PUBLIC_DIR = path.join(PROJECT_ROOT, 'public');
 
 const CHANNEL_HANDLE = '@GSRCBroadcasting';
 const SEARCH_RESULT_COUNT = 20;
@@ -28,6 +32,50 @@ function formatDuration(seconds) {
     const m = Math.floor(seconds / 60);
     const s = Math.round(seconds % 60);
     return `${m}m${String(s).padStart(2, '0')}s`;
+}
+
+// If YouTube's thumbnail for the new broadcast is a title card, saves a frame
+// from the race instead and adds `thumb:`. Never fails the run: the URL is
+// already written.
+async function fixThumbnail(content, block, roundNumber, url) {
+    if (!checkFfmpegAvailable()) {
+        console.warn(
+            'ffmpeg not found, so the thumbnail was not checked. Install it with: brew install ffmpeg',
+        );
+        return content;
+    }
+    const entry = parseSeasonBlocks(content).find((b) => b.id === block.id).entries[
+        roundNumber - 1
+    ];
+    const tempDir = mkdtempSync(path.join(tmpdir(), 'kamelgt-thumbs-'));
+    try {
+        console.log('Checking the YouTube thumbnail...');
+        const result = await checkBroadcastThumbnail(url, {
+            seasonId: block.id,
+            roundNumber,
+            trackKey: entry.trackKey,
+            publicDir: PUBLIC_DIR,
+            tempDir,
+            log: console.log,
+        });
+        if (result.status === 'ok') {
+            console.log('  It shows racing; keeping it.');
+            return content;
+        }
+        if (result.status === 'unfixed') {
+            console.warn("  No racing frame found; keeping YouTube's.");
+            return content;
+        }
+        const updated = insertThumb(content, entry, result.thumb);
+        writeFileSync(BROADCASTS_PATH, updated, 'utf8');
+        console.log(`  ✓ Saved public${result.thumb}`);
+        return updated;
+    } catch (err) {
+        console.warn(`  Thumbnail check failed: ${err.stderr?.toString() || err.message}`);
+        return content;
+    } finally {
+        rmSync(tempDir, { recursive: true, force: true });
+    }
 }
 
 async function main() {
@@ -113,10 +161,11 @@ async function main() {
         `Found: ${chosen.title} (${formatDuration(chosen.duration)}) — writing t=${offset}`,
     );
 
-    const updated = insertUrl(content, entry, url);
+    let updated = insertUrl(content, entry, url);
     writeFileSync(BROADCASTS_PATH, updated, 'utf8');
+    updated = await fixThumbnail(updated, block, roundNumber, url);
     console.log('\n✓ src/data/broadcasts.ts updated.');
-    console.log('  Review: git diff src/data/broadcasts.ts');
+    console.log('  Review: git diff src/data/broadcasts.ts public/custom-thumbs');
 }
 
 main().catch((err) => {

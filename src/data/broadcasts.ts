@@ -2188,14 +2188,17 @@ const broadcasts: any[] = [
             {
                 ...tracks.ROAD_AMERICA,
                 url: 'https://youtu.be/CGwgSwhQy7w?t=489',
+                thumb: '/custom-thumbs/26s4-r10-road-america.jpg',
             },
             {
                 ...tracks.ZOLDER,
                 url: 'https://youtu.be/rpFsMuIvRRI?t=487',
+                thumb: '/custom-thumbs/26s4-r11-zolder.jpg',
             },
             {
                 ...tracks.MUGELLO,
                 url: 'https://youtu.be/OFo-Reyqzpg?t=485',
+                thumb: '/custom-thumbs/26s4-r12-mugello.jpg',
             },
         ],
     },

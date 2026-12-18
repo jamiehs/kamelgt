@@ -28,11 +28,15 @@ function parseYouTubeEntries(content, arrayStart, arrayEnd) {
             if (depth === 0 && entryStart !== -1) {
                 const text = content.slice(entryStart, i + 1);
                 const trackMatch = text.match(/\.\.\.\s*tracks\.(\w+)/);
+                const urlMatch = text.match(/\burl\s*:\s*'([^']*)'/);
+                const thumbMatch = text.match(/\bthumb\s*:\s*'([^']*)'/);
                 entries.push({
                     start: entryStart,
                     end: i,
                     trackKey: trackMatch ? trackMatch[1] : null,
-                    hasUrl: /\burl\s*:\s*'/.test(text),
+                    hasUrl: Boolean(urlMatch),
+                    url: urlMatch ? urlMatch[1] : null,
+                    thumb: thumbMatch ? thumbMatch[1] : null,
                 });
                 entryStart = -1;
             }
@@ -138,14 +142,23 @@ function averageRecentOffset(content, windowSize) {
     return Math.round(sum / recent.length);
 }
 
-// Inserts a `url: '<url>',` line right before entry's closing brace,
+// Inserts a `<key>: '<value>',` line right before entry's closing brace,
 // after the last existing property.
-function insertUrl(content, entry, url) {
+function insertProperty(content, entry, key, value) {
     let i = entry.end - 1;
     while (i > entry.start && /\s/.test(content[i])) i--;
     const insertAt = i + 1;
-    const line = `\n                url: '${url}',`;
+    const line = `\n                ${key}: '${value}',`;
     return content.slice(0, insertAt) + line + content.slice(insertAt);
+}
+
+function insertUrl(content, entry, url) {
+    return insertProperty(content, entry, 'url', url);
+}
+
+// thumb: a path under public/, e.g. '/custom-thumbs/26s4-r10-road-america.jpg'
+function insertThumb(content, entry, thumb) {
+    return insertProperty(content, entry, 'thumb', thumb);
 }
 
 export {
@@ -157,4 +170,5 @@ export {
     buildSearchQuery,
     averageRecentOffset,
     insertUrl,
+    insertThumb,
 };

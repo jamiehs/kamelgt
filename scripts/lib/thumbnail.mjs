@@ -1,0 +1,268 @@
+// Detects YouTube thumbnails that show a broadcast's title card instead of
+// racing, and replaces them with a frame grabbed from the race itself.
+//
+// YouTube picks a broadcast's hq1-hq3 frames itself, and for a livestream it
+// seems to take them early: GSRC's 26S4 thumbnails show the red "starting
+// grid" card. A title card is easy to tell apart by colour alone, whatever
+// its colour: shrunk to a few hundred pixels, it is one vivid hue from edge
+// to edge, while a racing scene is a mix of grey track, green grass, sky and
+// cars. A black screen is caught by its brightness. That needs ffmpeg and
+// some arithmetic, not a computer-vision library.
+
+import { execFileSync, spawnSync } from 'child_process';
+
+// Frames are scored at this size: enough to judge colour, small enough that
+// text, grain and the glitch overlay average away.
+export const SAMPLE_WIDTH = 32;
+export const SAMPLE_HEIGHT = 18;
+// How many pixels deep the border ring is, at the sample size.
+const BORDER = 2;
+
+// A frame is a title card when one hue, at least this vivid, covers at least
+// TITLE_CARD_SHARE of the frame and of its border, or when it is nearly
+// black. Measured over all 466 hq3s on 2026-12-18:
+// - the three red grid cards scored 0.51-0.74 (the lower of frame/border);
+//   the best real racing frame 0.29 (yellow), so 0.4 sits between them;
+// - at saturation 0.45 instead of 0.6, sunlit orange tarmac scored 0.47:
+//   painted graphics are more vivid than anything on track;
+// - the darkest real frames are 0.16 (an intro) and 0.21 (night racing).
+const VIVID_SATURATION = 0.6;
+const VIVID_BRIGHTNESS = 0.25;
+const TITLE_CARD_SHARE = 0.4;
+const BLACK_SCREEN = 0.1;
+// Hue is binned in 30-degree slices, centred on red, orange, yellow, ...
+const HUE_BINS = 12;
+
+// Where to look for racing, in seconds after the URL's ?t=. That marks the
+// start of qualifying; the grid card follows about 10 minutes in and the
+// race is on screen from about 15.
+const GRAB_OFFSETS = [20 * 60, 25 * 60, 30 * 60, 40 * 60];
+
+// Saved thumbnails: 16:9 like the site's cards, small enough to commit.
+const OUTPUT_WIDTH = 640;
+
+/** One pixel's colour as [hue 0-360, saturation 0-1, value 0-1]. */
+export function rgbToHsv(r, g, b) {
+    r /= 255;
+    g /= 255;
+    b /= 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const d = max - min;
+    let h = 0;
+    if (d) {
+        if (max === r) h = ((g - b) / d) % 6;
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+    }
+    return [(h * 60 + 360) % 360, max ? d / max : 0, max];
+}
+
+/**
+ * Describes a frame by its most common vivid hue and its brightness.
+ * @param {Buffer} pixels rgb24, SAMPLE_WIDTH x SAMPLE_HEIGHT
+ * @returns {{ hue: number, dominant: number, border: number, brightness: number }}
+ *   hue: centre of the most common vivid hue slice, in degrees;
+ *   dominant / border: the share of the frame / its border in that slice;
+ *   brightness: the frame's mean value, 0 (black) to 1.
+ */
+export function scoreFrame(pixels) {
+    const bins = new Array(HUE_BINS).fill(0);
+    const borderBins = new Array(HUE_BINS).fill(0);
+    let borderPixels = 0;
+    let brightness = 0;
+    for (let y = 0; y < SAMPLE_HEIGHT; y++) {
+        for (let x = 0; x < SAMPLE_WIDTH; x++) {
+            const i = (y * SAMPLE_WIDTH + x) * 3;
+            const [h, s, v] = rgbToHsv(pixels[i], pixels[i + 1], pixels[i + 2]);
+            const onBorder =
+                x < BORDER ||
+                y < BORDER ||
+                x >= SAMPLE_WIDTH - BORDER ||
+                y >= SAMPLE_HEIGHT - BORDER;
+            brightness += v;
+            if (onBorder) borderPixels++;
+            if (s > VIVID_SATURATION && v > VIVID_BRIGHTNESS) {
+                // Shift by half a slice so pure red (0 and 359 degrees) share one.
+                const bin = Math.floor(((h + 180 / HUE_BINS) % 360) / (360 / HUE_BINS));
+                bins[bin]++;
+                if (onBorder) borderBins[bin]++;
+            }
+        }
+    }
+    const top = bins.indexOf(Math.max(...bins));
+    const total = SAMPLE_WIDTH * SAMPLE_HEIGHT;
+    return {
+        hue: top * (360 / HUE_BINS),
+        dominant: bins[top] / total,
+        border: borderBins[top] / borderPixels,
+        brightness: brightness / total,
+    };
+}
+
+/** Whether a scored frame is a title card or a black screen, not racing. */
+export function isTitleCard({ dominant, border, brightness }) {
+    if (brightness < BLACK_SCREEN) return true;
+    return dominant >= TITLE_CARD_SHARE && border >= TITLE_CARD_SHARE;
+}
+
+/** One line for logs: e.g. "hue 0°: 0.74 of frame, 0.86 of border; brightness 0.53". */
+export function describeScore({ hue, dominant, border, brightness }) {
+    return `hue ${hue}°: ${dominant.toFixed(2)} of frame, ${border.toFixed(2)} of border; brightness ${brightness.toFixed(2)}`;
+}
+
+/** The ?t= of a YouTube URL, in seconds, or 0. */
+export function startSecondsFromUrl(url) {
+    const m = url.match(/[?&]t=(\d+)/);
+    return m ? Number(m[1]) : 0;
+}
+
+/** The times to try a frame at, best first. */
+export function candidateTimes(startSeconds) {
+    return GRAB_OFFSETS.map((offset) => startSeconds + offset);
+}
+
+/** e.g. ('26S4', 10, 'ROAD_AMERICA') -> '26s4-r10-road-america.jpg' */
+export function thumbFileName(seasonId, roundNumber, trackKey) {
+    const track = trackKey.toLowerCase().replace(/_/g, '-');
+    return `${seasonId.toLowerCase()}-r${roundNumber}-${track}.jpg`;
+}
+
+// --- The parts that run tools -------------------------------------------
+
+export function checkFfmpegAvailable() {
+    return spawnSync('ffmpeg', ['-version'], { stdio: 'ignore' }).status === 0;
+}
+
+/**
+ * Decodes an image to SAMPLE_WIDTH x SAMPLE_HEIGHT rgb24.
+ * @param {string} file
+ * @param {boolean} letterboxed YouTube's hq1-hq3 are 480x360 with the 16:9
+ *   picture in the middle; crop the bars off so they don't count.
+ */
+export function readSample(file, letterboxed = false) {
+    const crop = letterboxed ? 'crop=iw:iw*9/16,' : '';
+    return execFileSync(
+        'ffmpeg',
+        [
+            '-loglevel',
+            'error',
+            '-i',
+            file,
+            '-vf',
+            `${crop}scale=${SAMPLE_WIDTH}:${SAMPLE_HEIGHT}:flags=area`,
+            '-f',
+            'rawvideo',
+            '-pix_fmt',
+            'rgb24',
+            '-',
+        ],
+        { maxBuffer: 1 << 20 },
+    );
+}
+
+/** Downloads YouTube's own hq3 frame for a video. */
+export async function downloadYouTubeThumb(videoId, dest) {
+    const res = await fetch(`https://img.youtube.com/vi/${videoId}/hq3.jpg`);
+    if (!res.ok) throw new Error(`hq3 for ${videoId}: HTTP ${res.status}`);
+    const { writeFileSync } = await import('fs');
+    writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
+}
+
+/** A direct URL to the video stream, at most 720p, for ffmpeg to seek in. */
+export function streamUrl(videoUrl) {
+    const out = execFileSync(
+        'yt-dlp',
+        [
+            '--quiet',
+            '--no-warnings',
+            '-f',
+            'bv*[height<=720][ext=mp4]/bv*[height<=720]',
+            '--get-url',
+            videoUrl.replace(/[?&]t=\d+/, ''),
+        ],
+        { encoding: 'utf8' },
+    );
+    return out.trim().split('\n')[0];
+}
+
+/**
+ * Saves one frame of the stream as a JPEG. ffmpeg seeks with HTTP range
+ * requests, so it fetches a few megabytes, not the whole broadcast.
+ */
+export function grabFrame(stream, seconds, dest) {
+    execFileSync('ffmpeg', [
+        '-loglevel',
+        'error',
+        '-y',
+        '-ss',
+        String(seconds),
+        '-i',
+        stream,
+        '-frames:v',
+        '1',
+        '-vf',
+        `scale=${OUTPUT_WIDTH}:-2`,
+        '-q:v',
+        '4',
+        dest,
+    ]);
+}
+
+/**
+ * Grabs racing frames until one isn't a title card, and saves it to dest.
+ * @returns {{ seconds: number, score: object } | null} null when every
+ *   candidate looked like a title card (dest then holds the last one tried).
+ */
+export function makeRaceThumbnail(videoUrl, dest, log = () => {}) {
+    const stream = streamUrl(videoUrl);
+    for (const seconds of candidateTimes(startSecondsFromUrl(videoUrl))) {
+        grabFrame(stream, seconds, dest);
+        const score = scoreFrame(readSample(dest));
+        log(`  frame at ${formatTime(seconds)}: ${describeScore(score)}`);
+        if (!isTitleCard(score)) return { seconds, score };
+    }
+    return null;
+}
+
+function formatTime(seconds) {
+    const m = Math.floor(seconds / 60);
+    return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+export function youTubeId(url) {
+    const m = url.match(/(?:youtu\.be\/|[?&]v=|embed\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : null;
+}
+
+/**
+ * Checks YouTube's own thumbnail for a broadcast and, only if it is a title
+ * card, saves a racing frame in public/custom-thumbs/.
+ * @returns {Promise<{ status: 'ok' | 'fixed' | 'unfixed', thumb?: string, score: object }>}
+ *   thumb is the path to put in broadcasts.ts, e.g. '/custom-thumbs/26s4-r10-road-america.jpg'.
+ */
+export async function checkBroadcastThumbnail(
+    videoUrl,
+    { seasonId, roundNumber, trackKey, publicDir, tempDir, log = () => {} },
+) {
+    const { mkdirSync, rmSync } = await import('fs');
+    const path = await import('path');
+    const id = youTubeId(videoUrl);
+    if (!id) throw new Error(`No YouTube id in ${videoUrl}`);
+
+    const hq3 = path.join(tempDir, `${id}.jpg`);
+    await downloadYouTubeThumb(id, hq3);
+    const score = scoreFrame(readSample(hq3, true));
+    if (!isTitleCard(score)) return { status: 'ok', score };
+
+    log(`  YouTube's thumbnail is a title card (${describeScore(score)}).`);
+    const name = thumbFileName(seasonId, roundNumber, trackKey);
+    const dest = path.join(publicDir, 'custom-thumbs', name);
+    mkdirSync(path.dirname(dest), { recursive: true });
+    const found = makeRaceThumbnail(videoUrl, dest, log);
+    if (!found) {
+        rmSync(dest, { force: true });
+        return { status: 'unfixed', score };
+    }
+    return { status: 'fixed', thumb: `/custom-thumbs/${name}`, score };
+}
