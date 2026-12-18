@@ -1,9 +1,13 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync } from 'fs';
+import { tmpdir } from 'os';
+import path from 'path';
 import {
     rgbToHsv,
     scoreFrame,
     isTitleCard,
-    candidateTimes,
+    thumbnailFailure,
+    checkBroadcastThumbnail,
     startSecondsFromUrl,
     thumbFileName,
     SAMPLE_WIDTH,
@@ -111,15 +115,130 @@ describe('startSecondsFromUrl', () => {
     });
 });
 
-describe('candidateTimes', () => {
-    it('starts 20 minutes after t, when the race is on, then moves later', () => {
-        // t marks qualifying; the grid card comes about 10 minutes in.
-        expect(candidateTimes(489)).toEqual([1689, 1989, 2289, 2889]);
-    });
-});
-
 describe('thumbFileName', () => {
     it('names the file by season, round and track', () => {
         expect(thumbFileName('26S4', 10, 'ROAD_AMERICA')).toBe('26s4-r10-road-america.jpg');
+    });
+});
+
+describe('thumbnailFailure', () => {
+    const card = { hue: 0, dominant: 0.7, border: 0.8, brightness: 0.5 };
+    const racing = { hue: 90, dominant: 0.2, border: 0.1, brightness: 0.5 };
+    const none = { count: 0, largestShare: 0, largestCut: false };
+    const five = { count: 5, largestShare: 0.1, largestCut: false };
+
+    it('names a title card first, whatever the cars', () => {
+        expect(thumbnailFailure(card, five, 'empty')).toBe('title-card');
+    });
+    it('fails a racing-coloured frame with no cars', () => {
+        expect(thumbnailFailure(racing, none, 'empty')).toBe('no-cars');
+    });
+    it('uses only the colour rule without car counts', () => {
+        expect(thumbnailFailure(racing, null, 'lonely')).toBeNull();
+    });
+});
+
+describe('checkBroadcastThumbnail', () => {
+    const URL = 'https://youtu.be/abcdefghijk?t=600';
+    const CARD = { hue: 0, dominant: 0.7, border: 0.8, brightness: 0.5 };
+    const RACING = { hue: 90, dominant: 0.2, border: 0.1, brightness: 0.5 };
+    const dirs = [];
+    afterEach(() => {
+        for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+    });
+
+    // A temp project: frames to choose from, and the files the check writes.
+    function setup({ score = CARD, frames = 2 } = {}) {
+        const root = mkdtempSync(path.join(tmpdir(), 'kamelgt-thumbcheck-'));
+        dirs.push(root);
+        const candidates = Array.from({ length: frames }, (_, i) => {
+            const file = path.join(root, `frame${i + 1}.jpg`);
+            writeFileSync(file, `frame ${i + 1}`);
+            return { file, seconds: 3000 + i * 100, score: RACING, cars: null };
+        });
+        const grab = vi.fn(async () => candidates);
+        const options = {
+            seasonId: '26S4',
+            roundNumber: 10,
+            trackKey: 'ROAD_AMERICA',
+            publicDir: path.join(root, 'public'),
+            tempDir: root,
+            keepPath: path.join(root, 'keep.json'),
+            download: async (id, dest) => writeFileSync(dest, 'hq3'),
+            scoreThumb: () => score,
+            grab,
+        };
+        return { root, options, grab };
+    }
+    const thumbPath = (root) => path.join(root, 'public/custom-thumbs/26s4-r10-road-america.jpg');
+
+    it('keeps a thumbnail that passes without grabbing frames', async () => {
+        const { options, grab } = setup({ score: RACING });
+        const result = await checkBroadcastThumbnail(URL, options);
+        expect(result.status).toBe('ok');
+        expect(grab).not.toHaveBeenCalled();
+    });
+
+    it('gives up without asking when every frame is a title card', async () => {
+        const { options } = setup({ frames: 0 });
+        const choose = vi.fn();
+        const result = await checkBroadcastThumbnail(URL, { ...options, choose });
+        expect(result.status).toBe('unfixed');
+        expect(choose).not.toHaveBeenCalled();
+    });
+
+    it('saves the frame picked by number', async () => {
+        const { root, options } = setup();
+        const choose = vi.fn(async () => ({ kind: 'frame', index: 1 }));
+        const result = await checkBroadcastThumbnail(URL, { ...options, choose });
+        expect(result).toMatchObject({
+            status: 'fixed',
+            reason: 'title-card',
+            thumb: '/custom-thumbs/26s4-r10-road-america.jpg',
+        });
+        expect(readFileSync(thumbPath(root), 'utf8')).toBe('frame 2');
+        expect(choose.mock.calls[0][1].reason).toBe('title-card');
+    });
+
+    it('saves the automatic pick by default', async () => {
+        const { root, options } = setup({ frames: 3 });
+        const result = await checkBroadcastThumbnail(URL, options);
+        expect(result.status).toBe('fixed');
+        expect(readFileSync(thumbPath(root), 'utf8')).toBe('frame 2');
+    });
+
+    it('records a keep in the keep list and saves nothing', async () => {
+        const { root, options } = setup();
+        const choose = async () => ({ kind: 'keep' });
+        const result = await checkBroadcastThumbnail(URL, { ...options, choose });
+        expect(result.status).toBe('kept');
+        expect(JSON.parse(readFileSync(options.keepPath, 'utf8'))).toEqual([
+            { id: 'abcdefghijk', broadcast: '26S4 R10 road-america' },
+        ]);
+        expect(existsSync(thumbPath(root))).toBe(false);
+    });
+
+    it('writes nothing on skip', async () => {
+        const { root, options } = setup();
+        const choose = async () => ({ kind: 'skip' });
+        const result = await checkBroadcastThumbnail(URL, { ...options, choose });
+        expect(result.status).toBe('skipped');
+        expect(existsSync(options.keepPath)).toBe(false);
+        expect(existsSync(thumbPath(root))).toBe(false);
+    });
+
+    it('fails a racing-coloured thumbnail with no cars when a detector is given', async () => {
+        const { options, grab } = setup({ score: RACING });
+        const detector = { detect: async () => [] };
+        const crop = (src, dest) => writeFileSync(dest, 'cropped');
+        const result = await checkBroadcastThumbnail(URL, {
+            ...options,
+            detector,
+            crop,
+            choose: async () => ({ kind: 'skip' }),
+        });
+        expect(result).toMatchObject({ status: 'skipped', reason: 'no-cars' });
+        expect(result.cars.count).toBe(0);
+        expect(grab).toHaveBeenCalled();
     });
 });

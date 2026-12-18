@@ -9,7 +9,16 @@
 // cars. A black screen is caught by its brightness. That needs ffmpeg and
 // some arithmetic, not a computer-vision library.
 
-import { execFileSync, spawnSync } from 'child_process';
+import { execFile, execFileSync, spawnSync } from 'child_process';
+import { copyFileSync, mkdirSync, writeFileSync } from 'fs';
+import path from 'path';
+import { promisify } from 'util';
+
+import { carFailure, carStats } from './car-count.mjs';
+import { autoChooser, autoPick, middleOutTimes } from './frame-picker.mjs';
+import { addToKeepList, KEEP_PATH } from './thumbnail-keep.mjs';
+
+const execFileAsync = promisify(execFile);
 
 // Frames are scored at this size: enough to judge colour, small enough that
 // text, grain and the glitch overlay average away.
@@ -33,10 +42,8 @@ const BLACK_SCREEN = 0.1;
 // Hue is binned in 30-degree slices, centred on red, orange, yellow, ...
 const HUE_BINS = 12;
 
-// Where to look for racing, in seconds after the URL's ?t=. That marks the
-// start of qualifying; the grid card follows about 10 minutes in and the
-// race is on screen from about 15.
-const GRAB_OFFSETS = [20 * 60, 25 * 60, 30 * 60, 40 * 60];
+// Frames grabbed at once: each is a few seconds of ffmpeg seeking the stream.
+const PARALLEL_GRABS = 4;
 
 // Saved thumbnails: 16:9 like the site's cards, small enough to commit.
 const OUTPUT_WIDTH = 640;
@@ -111,15 +118,22 @@ export function describeScore({ hue, dominant, border, brightness }) {
     return `hue ${hue}°: ${dominant.toFixed(2)} of frame, ${border.toFixed(2)} of border; brightness ${brightness.toFixed(2)}`;
 }
 
+/**
+ * Why a thumbnail won't do, or null if it will.
+ * @param {object} score from scoreFrame.
+ * @param {object | null} cars from carStats; null when there is no detector.
+ * @param {'off' | 'empty' | 'lonely'} carLine
+ * @returns {'title-card' | 'no-cars' | 'one-car' | null}
+ */
+export function thumbnailFailure(score, cars, carLine) {
+    if (isTitleCard(score)) return 'title-card';
+    return carFailure(cars, carLine);
+}
+
 /** The ?t= of a YouTube URL, in seconds, or 0. */
 export function startSecondsFromUrl(url) {
     const m = url.match(/[?&]t=(\d+)/);
     return m ? Number(m[1]) : 0;
-}
-
-/** The times to try a frame at, best first. */
-export function candidateTimes(startSeconds) {
-    return GRAB_OFFSETS.map((offset) => startSeconds + offset);
 }
 
 /** e.g. ('26S4', 10, 'ROAD_AMERICA') -> '26s4-r10-road-america.jpg' */
@@ -170,12 +184,14 @@ export function cropLetterbox(src, dest) {
 export async function downloadYouTubeThumb(videoId, dest) {
     const res = await fetch(`https://img.youtube.com/vi/${videoId}/hq3.jpg`);
     if (!res.ok) throw new Error(`hq3 for ${videoId}: HTTP ${res.status}`);
-    const { writeFileSync } = await import('fs');
     writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
 }
 
-/** A direct URL to the video stream, at most 720p, for ffmpeg to seek in. */
-export function streamUrl(videoUrl) {
+/**
+ * A direct URL to the video stream, at most 720p, for ffmpeg to seek in, and
+ * the video's length in seconds (null when YouTube doesn't say).
+ */
+export function streamInfo(videoUrl) {
     const out = execFileSync(
         'yt-dlp',
         [
@@ -183,20 +199,21 @@ export function streamUrl(videoUrl) {
             '--no-warnings',
             '-f',
             'bv*[height<=720][ext=mp4]/bv*[height<=720]',
-            '--get-url',
+            '--print',
+            'duration',
+            '--print',
+            'url',
             videoUrl.replace(/[?&]t=\d+/, ''),
         ],
         { encoding: 'utf8' },
     );
-    return out.trim().split('\n')[0];
+    const [durationLine, stream] = out.trim().split('\n');
+    const duration = Number(durationLine);
+    return { stream, duration: Number.isFinite(duration) && duration > 0 ? duration : null };
 }
 
-/**
- * Saves one frame of the stream as a JPEG. ffmpeg seeks with HTTP range
- * requests, so it fetches a few megabytes, not the whole broadcast.
- */
-export function grabFrame(stream, seconds, dest) {
-    execFileSync('ffmpeg', [
+function grabArgs(stream, seconds, dest) {
+    return [
         '-loglevel',
         'error',
         '-y',
@@ -211,28 +228,59 @@ export function grabFrame(stream, seconds, dest) {
         '-q:v',
         '4',
         dest,
-    ]);
+    ];
 }
 
 /**
- * Grabs racing frames until one isn't a title card, and saves it to dest.
- * @returns {{ seconds: number, score: object } | null} null when every
- *   candidate looked like a title card (dest then holds the last one tried).
+ * Saves one frame of the stream as a JPEG. ffmpeg seeks with HTTP range
+ * requests, so it fetches a few megabytes, not the whole broadcast.
  */
-export function makeRaceThumbnail(videoUrl, dest, log = () => {}) {
-    const stream = streamUrl(videoUrl);
-    for (const seconds of candidateTimes(startSecondsFromUrl(videoUrl))) {
-        grabFrame(stream, seconds, dest);
-        const score = scoreFrame(readSample(dest));
-        log(`  frame at ${formatTime(seconds)}: ${describeScore(score)}`);
-        if (!isTitleCard(score)) return { seconds, score };
-    }
-    return null;
+export function grabFrame(stream, seconds, dest) {
+    execFileSync('ffmpeg', grabArgs(stream, seconds, dest));
 }
 
 function formatTime(seconds) {
     const m = Math.floor(seconds / 60);
     return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/**
+ * Grabs FRAME_COUNT frames from the middle of the race, a few at a time, and
+ * scores them. Title cards are dropped; with a detector, each frame gets its
+ * car stats.
+ * @returns {Promise<{ file: string, seconds: number, score: object, cars: object | null }[]>}
+ */
+export async function grabCandidates(videoUrl, tempDir, { detector = null, log = () => {} } = {}) {
+    const { stream, duration } = streamInfo(videoUrl);
+    const times = middleOutTimes(startSecondsFromUrl(videoUrl), duration);
+    log(
+        `  Grabbing ${times.length} frames from ${formatTime(times[0])} to ${formatTime(times.at(-1))}...`,
+    );
+    const frames = [];
+    for (let i = 0; i < times.length; i += PARALLEL_GRABS) {
+        const batch = times.slice(i, i + PARALLEL_GRABS).map(async (seconds) => {
+            const file = path.join(tempDir, `frame-${seconds}.jpg`);
+            try {
+                await execFileAsync('ffmpeg', grabArgs(stream, seconds, file));
+                return { file, seconds };
+            } catch (err) {
+                log(
+                    `  frame at ${formatTime(seconds)}: ${err.stderr?.toString().trim() || err.message}`,
+                );
+                return null;
+            }
+        });
+        frames.push(...(await Promise.all(batch)).filter(Boolean));
+    }
+    const candidates = [];
+    for (const { file, seconds } of frames) {
+        const score = scoreFrame(readSample(file));
+        if (isTitleCard(score)) continue;
+        const cars = detector ? carStats(await detector.detect(file)) : null;
+        candidates.push({ file, seconds, score, cars });
+    }
+    log(`  ${candidates.length} of ${times.length} frames show racing.`);
+    return candidates;
 }
 
 export function youTubeId(url) {
@@ -241,33 +289,76 @@ export function youTubeId(url) {
 }
 
 /**
- * Checks YouTube's own thumbnail for a broadcast and, only if it is a title
- * card, saves a racing frame in public/custom-thumbs/.
- * @returns {Promise<{ status: 'ok' | 'fixed' | 'unfixed', thumb?: string, score: object }>}
+ * Checks YouTube's own thumbnail for a broadcast. If it fails (a title card,
+ * or with a detector too few cars), grabs frames from the race and lets
+ * `choose` decide: a frame, keep YouTube's, the automatic pick, or skip.
+ * @param {object} options
+ * @param {object | null} [options.detector] from loadCarDetector.
+ * @param {'off' | 'empty' | 'lonely'} [options.carLine]
+ * @param {Function} [options.choose] interactiveChooser() or autoChooser.
+ * @returns {Promise<{ status: 'ok' | 'fixed' | 'kept' | 'skipped' | 'unfixed',
+ *   reason?: string, thumb?: string, score: object, cars: object | null }>}
  *   thumb is the path to put in broadcasts.ts, e.g. '/custom-thumbs/26s4-r10-road-america.jpg'.
  */
 export async function checkBroadcastThumbnail(
     videoUrl,
-    { seasonId, roundNumber, trackKey, publicDir, tempDir, log = () => {} },
+    {
+        seasonId,
+        roundNumber,
+        trackKey,
+        publicDir,
+        tempDir,
+        detector = null,
+        carLine = 'empty',
+        choose = autoChooser,
+        keepPath = KEEP_PATH,
+        grab = grabCandidates,
+        download = downloadYouTubeThumb,
+        scoreThumb = (file) => scoreFrame(readSample(file, true)),
+        crop = cropLetterbox,
+        log = () => {},
+    },
 ) {
-    const { mkdirSync, rmSync } = await import('fs');
-    const path = await import('path');
     const id = youTubeId(videoUrl);
     if (!id) throw new Error(`No YouTube id in ${videoUrl}`);
 
     const hq3 = path.join(tempDir, `${id}.jpg`);
-    await downloadYouTubeThumb(id, hq3);
-    const score = scoreFrame(readSample(hq3, true));
-    if (!isTitleCard(score)) return { status: 'ok', score };
+    await download(id, hq3);
+    const score = scoreThumb(hq3);
+    let cars = null;
+    if (detector && carLine !== 'off' && !isTitleCard(score)) {
+        const cropped = path.join(tempDir, `${id}-16x9.jpg`);
+        crop(hq3, cropped);
+        cars = carStats(await detector.detect(cropped));
+    }
+    const reason = thumbnailFailure(score, cars, carLine);
+    if (!reason) return { status: 'ok', score, cars };
 
-    log(`  YouTube's thumbnail is a title card (${describeScore(score)}).`);
+    const carsNote = cars ? `, ${cars.count} ${cars.count === 1 ? 'car' : 'cars'}` : '';
+    log(`  YouTube's thumbnail failed: ${reason} (${describeScore(score)}${carsNote}).`);
+    const frameDir = path.join(tempDir, `${id}-frames`);
+    mkdirSync(frameDir, { recursive: true });
+    const candidates = await grab(videoUrl, frameDir, {
+        detector: carLine === 'off' ? null : detector,
+        log,
+    });
+    if (candidates.length === 0) return { status: 'unfixed', reason, score, cars };
+
+    const title = `${seasonId} R${roundNumber} ${trackKey.toLowerCase().replace(/_/g, '-')}`;
+    const answer = await choose(candidates, { title, reason, tempDir: frameDir });
+    if (answer.kind === 'skip') return { status: 'skipped', reason, score, cars };
+    if (answer.kind === 'keep') {
+        addToKeepList(id, title, keepPath);
+        return { status: 'kept', reason, score, cars };
+    }
+    const picked =
+        answer.kind === 'frame' ? candidates[answer.index] : autoPick(candidates, carLine);
+    if (!picked) return { status: 'unfixed', reason, score, cars };
+
     const name = thumbFileName(seasonId, roundNumber, trackKey);
     const dest = path.join(publicDir, 'custom-thumbs', name);
     mkdirSync(path.dirname(dest), { recursive: true });
-    const found = makeRaceThumbnail(videoUrl, dest, log);
-    if (!found) {
-        rmSync(dest, { force: true });
-        return { status: 'unfixed', score };
-    }
-    return { status: 'fixed', thumb: `/custom-thumbs/${name}`, score };
+    copyFileSync(picked.file, dest);
+    log(`  Using the frame at ${formatTime(picked.seconds)}.`);
+    return { status: 'fixed', reason, thumb: `/custom-thumbs/${name}`, score, cars };
 }
