@@ -329,6 +329,16 @@ export const DAYTONA = {
     setups: {
         audi90gto: [
             {
+                file: 'daytona/Daytona4.4buena.sto',
+            },
+            {
+                file: 'daytona/maf_daytona_24s4_q1.sto',
+                comment: QUAL
+            },
+            {
+                file: 'daytona/maf_daytona_24s4_r1.sto',
+            },
+            {
                 file: 'daytona/nightona.sto',
             },
             {
@@ -337,12 +347,6 @@ export const DAYTONA = {
             },
             {
                 file: 'daytona/A90_DaytonaRC_23S1_Y_Gijsen_R.sto',
-            },
-            {
-                file: 'daytona/DWC_23S1_Daytona_R2.sto',
-            },
-            {
-                file: 'daytona/KB_2022-S2_Daytona_Road_R-ih.sto',
             },
         ],
         nissangtpzxt: [            {
@@ -520,6 +524,23 @@ export const INDY_ROAD = {
     setups: {
         audi90gto: [
             {
+                file: 'indy-road/IndyRoval20c.sto',
+            },
+            {
+                file: 'indy-road/NX_A90GTO_IndyRoad_Q4.sto',
+                comment: QUAL
+            },
+            {
+                file: 'indy-road/NX_A90GTO_IndyRoad_R4.sto',
+            },
+            {
+                file: 'indy-road/maf_indy_26s3_q1.sto',
+                comment: QUAL
+            },
+            {
+                file: 'indy-road/maf_indy_26s3_r1.sto',
+            },
+            {
                 file: 'indy-road/maf_indy_26s3_q0.sto',
                 comment: QUAL
             },
@@ -527,17 +548,7 @@ export const INDY_ROAD = {
                 file: 'indy-road/maf_indy_26s3_r0.sto',
             },
             {
-                file: 'indy-road/A90_Indy09_21S2_Y_Gijsen_R.sto',
-            },
-            {
-                file: 'indy-road/A90_Indy09_21S2_Y_Gijsen_Q.sto',
-                comment: QUAL,
-            },
-            {
                 file: 'indy-road/JdelOlmoIndi23S1E.sto',
-            },
-            {
-                file: 'indy-road/23S1_Indy-road_R.sto',
             },
         ],
         nissangtpzxt: [            {
@@ -1030,28 +1041,24 @@ export const MUGELLO = {
     setups: {
         audi90gto: [
             {
-                file: 'mugello/A90_24S1_Mugello_Y_Gijsen_Q.sto',
+                file: 'mugello/26s4-Mugello19c.sto',
+            },
+            {
+                file: 'mugello/JdelOlmoAudiMugello25S4.sto',
+            },
+            {
+                file: 'mugello/maf_mugello_25s1_q1.sto',
                 comment: QUAL
             },
             {
-                file: 'mugello/A90_24S1_Mugello_Y_Gijsen_R.sto',
+                file: 'mugello/maf_mugello_25s1_r1.sto',
             },
             {
-                file: 'mugello/A90_Mugello_24S1_Y_Gijsen_Q.sto',
-                comment: QUAL,
+                file: 'mugello/mugelloQ.sto',
+                comment: QUAL
             },
             {
-                file: 'mugello/A90_Mugello_24S1_Y_Gijsen_R.sto',
-            },
-            {
-                file: 'mugello/maf_mugello_23s4_q1.sto',
-                comment: QUAL,
-            },
-            {
-                file: 'mugello/maf_mugello_23s4_r1.sto',
-            },
-            {
-                file: 'mugello/Mugello_BR-GTO_v3_race.sto',
+                file: 'mugello/mugello.sto',
             },
             {
                 file: 'mugello/Mugello_BR-GTO_v3.1_Q.sto',
@@ -1059,6 +1066,27 @@ export const MUGELLO = {
             },
         ],
         nissangtpzxt: [
+            {
+                file: 'mugello/Lgo26S4_Mugello_Q50.sto',
+                comment: QUAL
+            },
+            {
+                file: 'mugello/Lgo26S4_Mugello_R50.sto',
+            },
+            {
+                file: 'mugello/maf_mugello_26s4_q0.sto',
+                comment: QUAL
+            },
+            {
+                file: 'mugello/maf_mugello_26s4_r0.sto',
+            },
+            {
+                file: 'mugello/mugelloQ5.sto',
+                comment: QUAL
+            },
+            {
+                file: 'mugello/mugelloR5.sto',
+            },
             {
                 file: 'mugello/F122_NZXT_Mugello_1-6asgmod.sto',
             },
@@ -1399,6 +1427,20 @@ export const QUALCOMM_CIRCUIT = {
 ],
         nissangtpzxt: [
             {
+                file: 'qualcomm-circuit/F122_NZXT_Qualcomm_1-3_Q.sto',
+                comment: QUAL
+            },
+            {
+                file: 'qualcomm-circuit/F122_NZXT_Qualcomm_1-3.sto',
+            },
+            {
+                file: 'qualcomm-circuit/Lgo26S4_Qualcomm_Q02.sto',
+                comment: QUAL
+            },
+            {
+                file: 'qualcomm-circuit/Lgo26S4_Qualcomm_R02.sto',
+            },
+            {
                 file: 'qualcomm-circuit/F122_NZXT_Qualcomm_1-2.sto',
             },
             {
@@ -1422,7 +1464,21 @@ export const ROAD_AMERICA = {
     setups: {
         audi90gto: [
             {
-                file: 'road-america/A90_RoadAmerica_24S2_Y_Gijsen_R500.sto',
+                file: 'road-america/26s4-RoadAmerica27cQ.sto',
+                comment: QUAL
+            },
+            {
+                file: 'road-america/26s4-RoadAmerica27c.sto',
+            },
+            {
+                file: 'road-america/JdelOlmoAudiRoadAmerica23S2C_25S4.sto',
+            },
+            {
+                file: 'road-america/maf_roadam_24s2_q2.sto',
+                comment: QUAL
+            },
+            {
+                file: 'road-america/maf_roadam_24s2_r4.sto',
             },
             {
                 file: 'road-america/A90_RoadAmerica_24S2_Y_Gijsen_R60_asc4r24s4.sto',
@@ -1434,11 +1490,15 @@ export const ROAD_AMERICA = {
             {
                 file: 'road-america/A90_RoadAmerica_25S2_Y_Gijsen_R500.sto',
             },
-            {
-                file: 'road-america/maf_RA500_24s2_R.sto',
-            },
         ],
         nissangtpzxt: [            {
+                file: 'road-america/F122_NZXT_RoadAmerica_2-1_Q.sto',
+                comment: QUAL
+            },
+            {
+                file: 'road-america/F122_NZXT_RoadAmerica_2-2.sto',
+            },
+            {
                 file: 'road-america/Lag500.sto',
             },
 ],
@@ -1552,6 +1612,16 @@ export const SEBRING = {
     setups: {
         audi90gto: [
             {
+                file: 'sebring/JdelOlmoAudiSebring25S4.sto',
+            },
+            {
+                file: 'sebring/maf_sebring_23s3_r.sto',
+            },
+            {
+                file: 'sebring/maf_sebring_23s4_q3p.sto',
+                comment: QUAL
+            },
+            {
                 file: 'sebring/maf_sebring_23s4_q3.sto',
                 comment: QUAL,
             },
@@ -1559,28 +1629,29 @@ export const SEBRING = {
                 file: 'sebring/maf_sebring_23s4_r3.sto',
             },
             {
-                file: 'sebring/A90_Sebring_23S2_Y_Gijsen_Q.sto',
-                comment: QUAL,
-            },
-            {
-                file: 'sebring/A90_Sebring_23S2_Y_Gijsen_R.sto',
-            },
-            {
                 file: 'sebring/DWC_26S2W13_Sebring_R1wet.sto',
-            },
-            {
-                file: 'sebring/sebringtest.sto',
             },
         ],
         nissangtpzxt: [
+            {
+                file: 'sebring/F122_NZXT_Sebring_2-1_Q.sto',
+                comment: QUAL
+            },
+            {
+                file: 'sebring/F122_NZXT_Sebring_2-1.sto',
+            },
+            {
+                file: 'sebring/Lgo26S4_Sebring_Q60.sto',
+                comment: QUAL
+            },
+            {
+                file: 'sebring/Lgo26S4_Sebring_R61.sto',
+            },
             {
                 file: 'sebring/F122_NZXT_Sebring_1-6.sto',
             },
             {
                 file: 'sebring/F122_NZXT_Sebring_1-7asgmod.sto',
-            },
-            {
-                file: 'sebring/JW-Sebring-Race-V3-262.sto',
             },
             {
                 file: 'sebring/Sebring34c_R2.sto',
@@ -1834,20 +1905,38 @@ export const SUZUKA = {
     setups: {
         audi90gto: [
             {
+                file: 'suzuka/JdelOlmoAudiSuzuka25S3.sto',
+            },
+            {
+                file: 'suzuka/Suzuka_2026.sto',
+            },
+            {
+                file: 'suzuka/maf_suzuka_25s3_r0.sto',
+            },
+            {
                 file: 'suzuka/A90_Suzuka_23S4_Y_Gijsen_Q.sto',
                 comment: QUAL,
             },
             {
                 file: 'suzuka/A90_Suzuka_23S4_Y_Gijsen_R.sto',
             },
+        ],
+        nissangtpzxt: [
             {
-                file: 'suzuka/suzuka-23s1-arturas-saturday.sto',
+                file: 'suzuka/F122_NZXT_Suzuka_1-3_Q.sto',
+                comment: QUAL
             },
             {
-                file: 'suzuka/suzuka-23S1-Javier-r2.sto',
+                file: 'suzuka/F122_NZXT_Suzuka_1-3.sto',
+            },
+            {
+                file: 'suzuka/Lgo26S4_Suzuka_Q70.sto',
+                comment: QUAL
+            },
+            {
+                file: 'suzuka/Lgo26S4_Suzuka_R71.sto',
             },
         ],
-        nissangtpzxt: [],
     },
 };
 export const THE_BEND_GT_CIRCUIT = {
@@ -2128,6 +2217,16 @@ export const ZOLDER = {
     setups: {
         "audi90gto": [
             {
+                file: 'zolder/26s4-Zoldergp19cQ.sto',
+                comment: QUAL
+            },
+            {
+                file: 'zolder/26s4-Zoldergp19c.sto',
+            },
+            {
+                file: 'zolder/JdelOlmoZolder26S4.sto',
+            },
+            {
                 file: 'zolder/Zoldergp20c.sto',
             },
             {
@@ -2139,6 +2238,20 @@ export const ZOLDER = {
             },
         ],
         "nissangtpzxt": [
+            {
+                file: 'zolder/BL26S4_Zolder_Q1.sto',
+                comment: QUAL
+            },
+            {
+                file: 'zolder/BL26S4_Zolder_R1.sto',
+            },
+            {
+                file: 'zolder/Lgo26S4_Zolder_GP_Q80.sto',
+                comment: QUAL
+            },
+            {
+                file: 'zolder/Lgo26S4_Zolder_GP_R81.sto',
+            },
         ],
     }};
 export const ZOLDER_ALTERNATE = {
