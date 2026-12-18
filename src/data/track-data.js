@@ -154,6 +154,7 @@ export const BARBER = {
 export const BARCELONA = {
     title: 'Barcelona',
     alternateTitle: 'Circuit de Barcelona-Catalunya - Grand Prix',
+    aliases: ['Montmeló'],
     setups: {
         audi90gto: [
             {
@@ -170,6 +171,7 @@ export const BARCELONA = {
 export const BARCELONA_HISTORIC = {
     title: 'Barcelona Historic',
     alternateTitle: 'Circuit de Barcelona-Catalunya - Historic',
+    aliases: ['Montmeló'],
     setups: BARCELONA.setups,
 };
 export const BATHURST = {
@@ -260,6 +262,7 @@ export const BRANDS_HATCH = {
 };
 export const CHARLOTTE_ROVAL = {
     title: 'Charlotte - Roval',
+    aliases: ['Charlotte Motor Speedway'],
     setups: {
         audi90gto: [
             {
@@ -512,6 +515,7 @@ export const IMOLA = {
 export const INDY_ROAD = {
     title: 'Indy - Road',
     alternateTitle: 'Indianapolis Motor Speedway - Road',
+    aliases: ['IMS', 'Brickyard'],
     setups: {
         audi90gto: [
             {
@@ -562,6 +566,7 @@ export const INDY_ROAD = {
 export const INDY_ROAD_2009 = {
     title: 'Indy - Road 2009',
     alternateTitle: 'Indianapolis Motor Speedway - Road 2009',
+    aliases: ['IMS', 'Brickyard'],
     setups: INDY_ROAD.setups,
 };
 export const INTERLAGOS = {
@@ -603,6 +608,7 @@ export const JEREZ_MOTO = {
 };
 export const LAGUNA_SECA = {
     title: 'Laguna Seca',
+    aliases: ['WeatherTech Raceway', 'Mazda Raceway'],
     setups: {
         audi90gto: [
             {
@@ -643,10 +649,12 @@ export const LAGUNA_SECA = {
 export const LE_MANS = {
     title: 'Le Mans',
     alternateTitle: 'Circuit des 24 Heures du Mans',
+    aliases: ['Circuit de la Sarthe'],
 };
 export const LE_MANS_HISTORIC = {
     title: 'Le Mans Historic',
     alternateTitle: 'Circuit des 24 Heures du Mans - Historic',
+    aliases: ['Circuit de la Sarthe'],
     setups: {
         audi90gto: [
             {
@@ -766,6 +774,7 @@ export const LONG_BEACH = {
 };
 export const MAGNY_COURS = {
     title: 'Magny-Cours',
+    aliases: ['Circuit de Nevers Magny-Cours'],
     setups: {
         audi90gto: [
             {
@@ -1064,9 +1073,11 @@ export const NORDSCHLEIFE_INDUSTRIEFAHRTEN = {
 };
 export const NURBURGRING_COMBINED_24H = {
     title: 'Nürburgring Combined - 24H',
+    aliases: ['Nordschleife', 'Green Hell'],
 };
 export const NURBURGRING_COMBINED_GESAMTSTRECKE_VLN = {
     title: 'Nürburgring Combined - Gesamtstrecke VLN',
+    aliases: ['Nordschleife', 'Green Hell', 'NLS'],
 };
 export const NURBURGRING_GP = {
     title: 'Nürburgring GP',
@@ -1130,6 +1141,7 @@ export const NURBURGRING_GP_WITHOUT_ARENA = {
 };
 export const OKAYAMA = {
     title: 'Okayama',
+    aliases: ['Okayama International Circuit', 'TI Circuit Aida'],
     setups: {
         audi90gto: [
             {
@@ -1168,6 +1180,7 @@ export const ORAN_PARK = {
 };
 export const OSCHERSLEBEN = {
     title: 'Oschersleben',
+    aliases: ['Motorsport Arena Oschersleben'],
     setups: {
         audi90gto: [
             {
@@ -1323,6 +1336,7 @@ export const POCONO_RACEWAY_2009_INTERNATIONAL = {
 };
 export const PORTLAND = {
     title: 'Portland International Raceway',
+    aliases: ['PIR'],
     setups: {
         audi90gto: [
             {
@@ -1362,11 +1376,13 @@ export const PORTLAND = {
 };
 export const PORTLAND_NO_CHICANE = {
     title: 'Portland International Raceway - No Chicane',
+    aliases: ['PIR'],
     setups: PORTLAND.setups,
 };
 export const PHOENIX_2008_OVAL = {
     title: 'Phoenix Oval',
     alternateTitle: 'Phoenix Raceway 2008 - Oval',
+    aliases: ['ISM Raceway'],
 };
 export const QUALCOMM_CIRCUIT = {
     title: 'Qualcomm Circuit',
@@ -1396,9 +1412,11 @@ export const QUALCOMM_CIRCUIT = {
 };
 export const RED_BULL_RING = {
     title: 'Red Bull Ring',
+    aliases: ['Spielberg', 'A1-Ring', 'Österreichring'],
 };
 export const ROAD_AMERICA = {
     title: 'Road America',
+    aliases: ['Elkhart Lake'],
     setups: {
         audi90gto: [
             {
@@ -1447,6 +1465,7 @@ export const ROAD_AMERICA_500 = {
 };
 export const ROAD_ATLANTA = {
     title: 'Road Atlanta',
+    aliases: ['Michelin Raceway'],
     setups: {
         audi90gto: [
             {
@@ -1526,6 +1545,7 @@ export const SANDOWN = {
     }};
 export const SEBRING = {
     title: 'Sebring',
+    aliases: ['Sebring International Raceway'],
     setups: {
         audi90gto: [
             {
@@ -1681,6 +1701,7 @@ export const ST_PETERSBURG = {
 };
 export const SONOMA = {
     title: 'Sonoma',
+    aliases: ['Sears Point', 'Infineon Raceway'],
     setups: {
         audi90gto: [
             {
@@ -1702,12 +1723,15 @@ export const SONOMA = {
 };
 export const SONOMA_CUP = {
     title: 'Sonoma - Cup',
+    aliases: ['Sears Point', 'Infineon Raceway'],
 };
 export const SONOMA_CUP_LONG = {
     title: 'Sonoma - Cup Long',
+    aliases: ['Sears Point', 'Infineon Raceway'],
 };
 export const SONOMA_NASCAR_LONG = {
     title: 'Sonoma - NASCAR Long',
+    aliases: ['Sears Point', 'Infineon Raceway'],
 };
 export const SPA_CLASSIC_PITS = {
     title: 'Spa',
@@ -1980,6 +2004,7 @@ export const VIR = {
 export const WATKINS_GLEN_BOOT = {
     title: 'Watkins Glen - Boot',
     alternateTitle: 'Watkins Glen International - Boot',
+    aliases: ['The Glen'],
     setups: {
         audi90gto: [
             {
@@ -2024,11 +2049,13 @@ export const WATKINS_GLEN_BOOT = {
 export const WATKINS_GLEN_CLASSIC = {
     title: 'Watkins Glen - Classic',
     alternateTitle: 'Watkins Glen International - Classic',
+    aliases: ['The Glen'],
     setups: WATKINS_GLEN_BOOT.setups,
 };
 export const WATKINS_GLEN_CLASSIC_BOOT = {
     title: 'Watkins Glen - Classic Boot',
     alternateTitle: 'Watkins Glen International - Classic Boot',
+    aliases: ['The Glen'],
     setups: WATKINS_GLEN_BOOT.setups,
 };
 export const WATKINS_GLEN_CUP = {
@@ -2038,6 +2065,7 @@ export const WATKINS_GLEN_CUP = {
 };
 export const WILLOW_SPRINGS = {
     title: 'Willow Springs',
+    aliases: ['Big Willow'],
     setups: {
         audi90gto: [
             {

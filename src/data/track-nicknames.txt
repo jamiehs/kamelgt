@@ -1,0 +1,140 @@
+TRACK NICKNAMES REFERENCE
+=========================
+
+Other names people use for tracks, for checking when a track is added to
+track-data.js. Not read by any code.
+
+How to use it:
+- Put each casual name in the track's `aliases` array. Each alias is matched
+  on its own, so short names like "PIR" or "IMS" stay precise.
+- `alternateTitle` is for one longer official or former name. Search matches
+  a word anywhere in it (ignoreLocation).
+- Don't add an unaccented copy of an accented name. Search ignores accents,
+  so "nurburgring" already finds "Nürburgring".
+- Don't add a name that's already part of the title. Search matches part of
+  a name, so "Brands" finds "Brands Hatch".
+- PIR means Portland in this series. Don't give it to Phoenix as well.
+
+Left out on purpose (rarely used): Temple of Speed, Hendricks Field,
+Magdalena Mixhuca, Circuito Internazionale Santa Monica (Misano), Oyama
+(Fuji), Lexington (Mid-Ohio), Braselton (Road Atlanta), Île Notre-Dame
+Circuit (Montreal).
+
+Started from a list Gemini made from a Google search (December 2026).
+Names added to track-data.js are marked [added].
+
+-- Road courses and street circuits --------------------------------------
+
+Autódromo José Carlos Pace: Interlagos, Autódromo de Interlagos
+Red Bull Ring: Spielberg [added], Österreichring [added], A1-Ring [added], Circuit Park Zeltweg
+Nürburgring: Nordschleife [added], North Loop, Südschleife, South Loop, Gesamtstrecke, The Green Hell [added], VLN Layout, NLS Layout [added]
+Autodromo Internazionale Enzo e Dino Ferrari: Imola, Autodromo di Imola
+Circuit de Barcelona-Catalunya: Catalunya, Circuit de Catalunya, Montmeló [added]
+Circuit de Spa-Francorchamps: Spa, Francorchamps
+Autodromo Nazionale Monza: Monza
+Circuit Gilles Villeneuve: Montreal
+Circuit des 24 Heures du Mans: Le Mans, Circuit de la Sarthe [added], 24 Hours of Le Mans Circuit, Bugatti Circuit
+Circuit de Monaco: Monte Carlo, Monaco Street Circuit
+Silverstone Circuit: Silverstone, Home of British Motor Racing
+Brands Hatch: Brands, Paddock Hill
+Donington Park: Donington
+Oulton Park: Oulton
+Snetterton Circuit: Snetterton
+Thruxton Circuit: Thruxton
+Mount Panorama Circuit: Bathurst
+Phillip Island Grand Prix Circuit: Phillip Island
+Sandown International Motor Raceway: Sandown
+The Bend Motorsport Park: The Bend, Shell V-Power Motorsport Park
+Suzuka International Racing Course: Suzuka
+Fuji Speedway: Fuji
+Twin Ring Motegi: Mobility Resort Motegi, Motegi
+Okayama International Circuit [added]: Okayama, TI Circuit Aida [added]
+Tsukuba Circuit: Tsukuba
+Circuit Zandvoort: Zandvoort, Circuit Park Zandvoort
+Hockenheimring: Hockenheim, Hockenheimring Baden-Württemberg
+Sachsenring: Sachsenring
+Motorsport Arena Oschersleben [added]: Oschersleben
+TT Circuit Assen: Assen, The Cathedral of Speed
+Autódromo Hermanos Rodríguez: Mexico City [added]
+Misano World Circuit Marco Simoncelli: Misano
+Autodromo Internazionale del Mugello: Mugello
+Circuit Paul Ricard: Le Castellet, High Tech Test Track
+Circuit de Nevers Magny-Cours [added]: Magny-Cours
+Circuit Ricardo Tormo: Valencia, Circuit de la Comunitat Valenciana
+Circuito de Jerez: Jerez, Circuito de Jerez-Ángel Nieto
+Circuito de Navarra: Navarra, Los Arcos
+MotorLand Aragón: Aragón, MotorLand
+Circuit Park Zolder: Zolder
+Hungaroring: Hungaroring
+Sepang International Circuit: Sepang
+Shanghai International Circuit: Shanghai
+Bahrain International Circuit: Sakhir
+Yas Marina Circuit: Abu Dhabi
+Jeddah Corniche Circuit: Jeddah
+Marina Bay Street Circuit: Singapore
+Albert Park Circuit: Melbourne
+Adelaide Street Circuit: Adelaide
+Surfers Paradise Street Circuit: Gold Coast
+Kyalami Grand Prix Circuit: Kyalami
+Autódromo Internacional do Algarve: Portimão, Algarve
+Circuito do Estoril: Estoril
+Autódromo Oscar y Juan Gálvez: Buenos Aires
+Sonoma Raceway: Sears Point Raceway [added], Sears Point, Infineon Raceway [added]
+WeatherTech Raceway Laguna Seca [added]: Laguna Seca, Mazda Raceway Laguna Seca [added]
+Indianapolis Motor Speedway: Indy, The Brickyard [added], IMS [added]
+Circuit of the Americas: COTA
+Miami International Autodrome: MIA
+Watkins Glen International: The Glen [added], Watkins Glen
+Road America: Elkhart Lake [added]
+Michelin Raceway Road Atlanta [added]: Road Atlanta
+Sebring International Raceway [added]: Sebring
+Virginia International Raceway: VIR
+Mid-Ohio Sports Car Course: Mid-Ohio
+Lime Rock Park: Lime Rock
+Summit Point Motorsports Park: Summit Point
+Canadian Tire Motorsport Park: Mosport, Mosport Park, CTMP
+Circuit Mont-Tremblant: St. Jovite
+Barber Motorsports Park: Barber
+Portland International Raceway: Portland, PIR [added]
+Long Beach Street Circuit: Grand Prix of Long Beach, Long Beach
+Detroit Street Circuit: Belle Isle
+St. Petersburg Street Circuit: St. Pete
+Willow Springs International Raceway: Willow Springs, Big Willow [added], Streets of Willow
+Buttonwillow Raceway Park: Buttonwillow
+Thunderhill Raceway Park: Thunderhill
+Qualcomm Circuit: Naval Base Coronado
+Utah Motorsports Campus: Miller Motorsports Park, UMC
+Pittsburgh International Race Complex: PittRace, BeaveRun Motorsports Complex
+Riverside International Raceway: Riverside
+Bridgehampton Race Circuit: Bridgehampton
+Burke Lakefront Airport: Cleveland
+
+-- Ovals (and their road courses) ------------------------------------------
+
+Daytona International Speedway: Daytona, World Center of Racing
+Homestead-Miami Speedway: Homestead
+EchoPark Speedway: Atlanta Motor Speedway [added]
+Auto Club Speedway: California Speedway [added], Fontana [added]
+Charlotte Motor Speedway [added]: Lowe's Motor Speedway, Charlotte, The Roval
+World Wide Technology Raceway: Gateway Motorsports Park, Gateway International Raceway, Gateway
+Phoenix Raceway: ISM Raceway [added], Phoenix International Raceway
+Pacific Raceways: Seattle International Raceway, SIR
+Freedom Factory: Desoto Speedway
+Texas Motor Speedway: TMS
+Kansas Speedway: Kansas
+Las Vegas Motor Speedway: LVMS
+Talladega Superspeedway: Talladega, Alabama International Motor Speedway
+Pocono Raceway: Pocono, The Tricky Triangle
+Darlington Raceway: Darlington, The Lady in Black, Too Tough to Tame
+Martinsville Speedway: Martinsville, The Paperclip
+Bristol Motor Speedway: Bristol, Thunder Valley, The Last Great Colosseum
+Richmond Raceway: Richmond International Raceway, RIR
+Dover Motor Speedway: Dover, Dover International Speedway, The Monster Mile
+New Hampshire Motor Speedway: Loudon, The Magic Mile
+Michigan International Speedway: MIS, Brooklyn
+Kentucky Speedway: Sparta
+Chicagoland Speedway: Joliet
+Nashville Superspeedway: Gladeville
+North Wilkesboro Speedway: North Wilkesboro
+Rockingham Speedway: The Rock, North Carolina Motor Speedway
+Texas World Speedway: TWS
