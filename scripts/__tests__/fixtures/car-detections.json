@@ -1,0 +1,307 @@
+{
+  "ZgcFz0msa6s": {
+    "note": "great: four cars",
+    "expectedCount": 4,
+    "detections": [
+      {
+        "label": "car",
+        "score": 0.878,
+        "box": {
+          "xmin": 0.2856,
+          "ymin": 0.4782,
+          "xmax": 0.3591,
+          "ymax": 0.5803
+        }
+      },
+      {
+        "label": "car",
+        "score": 0.923,
+        "box": {
+          "xmin": 0.2952,
+          "ymin": 0.3478,
+          "xmax": 0.3232,
+          "ymax": 0.4068
+        }
+      },
+      {
+        "label": "car",
+        "score": 0.703,
+        "box": {
+          "xmin": 0.3899,
+          "ymin": 0.4882,
+          "xmax": 0.4568,
+          "ymax": 0.5822
+        }
+      },
+      {
+        "label": "car",
+        "score": 0.598,
+        "box": {
+          "xmin": 0.2466,
+          "ymin": 0.3466,
+          "xmax": 0.2889,
+          "ymax": 0.4331
+        }
+      },
+      {
+        "label": "skateboard",
+        "score": 0.499,
+        "box": {
+          "xmin": 0.5127,
+          "ymin": 0.6621,
+          "xmax": 0.6476,
+          "ymax": 0.8869
+        }
+      }
+    ]
+  },
+  "7d7bgU3_3gI": {
+    "note": "logo in the corner detected as a car",
+    "expectedCount": 5,
+    "detections": [
+      {
+        "label": "car",
+        "score": 0.734,
+        "box": {
+          "xmin": 0.1536,
+          "ymin": 0.3497,
+          "xmax": 0.4433,
+          "ymax": 0.6964
+        }
+      },
+      {
+        "label": "car",
+        "score": 0.813,
+        "box": {
+          "xmin": 0.2719,
+          "ymin": 0.2509,
+          "xmax": 0.7006,
+          "ymax": 0.6389
+        }
+      },
+      {
+        "label": "truck",
+        "score": 0.657,
+        "box": {
+          "xmin": 0.6996,
+          "ymin": 0.2938,
+          "xmax": 1.0176,
+          "ymax": 0.5738
+        }
+      },
+      {
+        "label": "truck",
+        "score": 0.616,
+        "box": {
+          "xmin": -0.0114,
+          "ymin": -0.0002,
+          "xmax": 0.2063,
+          "ymax": 0.1315
+        }
+      },
+      {
+        "label": "car",
+        "score": 0.726,
+        "box": {
+          "xmin": 0.6796,
+          "ymin": 0.3875,
+          "xmax": 0.9224,
+          "ymax": 0.5818
+        }
+      },
+      {
+        "label": "truck",
+        "score": 0.709,
+        "box": {
+          "xmin": 0.8609,
+          "ymin": 0.2936,
+          "xmax": 1.0119,
+          "ymax": 0.5482
+        }
+      },
+      {
+        "label": "car",
+        "score": 0.829,
+        "box": {
+          "xmin": 0.7268,
+          "ymin": 0.3879,
+          "xmax": 0.9213,
+          "ymax": 0.5768
+        }
+      },
+      {
+        "label": "car",
+        "score": 0.592,
+        "box": {
+          "xmin": 0.1548,
+          "ymin": 0.2525,
+          "xmax": 0.707,
+          "ymax": 0.6922
+        }
+      },
+      {
+        "label": "car",
+        "score": 0.89,
+        "box": {
+          "xmin": 0.15,
+          "ymin": 0.2529,
+          "xmax": 0.7114,
+          "ymax": 0.6963
+        }
+      }
+    ]
+  },
+  "7TgzJ80_vxc": {
+    "note": "close-up with a box around the whole frame; labelled train",
+    "expectedCount": 1,
+    "detections": [
+      {
+        "label": "truck",
+        "score": 0.823,
+        "box": {
+          "xmin": -0.0055,
+          "ymin": 0.0012,
+          "xmax": 0.9944,
+          "ymax": 0.9844
+        }
+      },
+      {
+        "label": "train",
+        "score": 0.964,
+        "box": {
+          "xmin": -0.0051,
+          "ymin": -0.0002,
+          "xmax": 0.9946,
+          "ymax": 0.9836
+        }
+      },
+      {
+        "label": "train",
+        "score": 0.678,
+        "box": {
+          "xmin": -0.0031,
+          "ymin": 0.2813,
+          "xmax": 0.9968,
+          "ymax": 0.9812
+        }
+      }
+    ]
+  },
+  "qcytES55iYg": {
+    "note": "prototypes labelled airplane and train",
+    "expectedCount": 5,
+    "detections": [
+      {
+        "label": "airplane",
+        "score": 0.771,
+        "box": {
+          "xmin": 0.5009,
+          "ymin": 0.351,
+          "xmax": 0.7355,
+          "ymax": 0.5949
+        }
+      },
+      {
+        "label": "airplane",
+        "score": 0.771,
+        "box": {
+          "xmin": 0.5444,
+          "ymin": 0.3339,
+          "xmax": 0.7152,
+          "ymax": 0.4757
+        }
+      },
+      {
+        "label": "train",
+        "score": 0.983,
+        "box": {
+          "xmin": 0.0973,
+          "ymin": 0.2004,
+          "xmax": 0.7769,
+          "ymax": 0.897
+        }
+      },
+      {
+        "label": "airplane",
+        "score": 0.502,
+        "box": {
+          "xmin": 0.3241,
+          "ymin": 0.3195,
+          "xmax": 0.7421,
+          "ymax": 0.6245
+        }
+      },
+      {
+        "label": "airplane",
+        "score": 0.695,
+        "box": {
+          "xmin": 0.5421,
+          "ymin": 0.3307,
+          "xmax": 0.681,
+          "ymax": 0.4315
+        }
+      }
+    ]
+  },
+  "wFQ7zzE-SyY": {
+    "note": "meh: two-car close-up",
+    "expectedCount": 2,
+    "detections": [
+      {
+        "label": "truck",
+        "score": 0.592,
+        "box": {
+          "xmin": 0.1697,
+          "ymin": 0.1309,
+          "xmax": 1.0022,
+          "ymax": 0.8621
+        }
+      },
+      {
+        "label": "car",
+        "score": 0.646,
+        "box": {
+          "xmin": 0.5901,
+          "ymin": 0.2127,
+          "xmax": 1.022,
+          "ymax": 0.4823
+        }
+      },
+      {
+        "label": "truck",
+        "score": 0.713,
+        "box": {
+          "xmin": 0.0009,
+          "ymin": 0.0327,
+          "xmax": 0.9914,
+          "ymax": 0.8751
+        }
+      },
+      {
+        "label": "car",
+        "score": 0.635,
+        "box": {
+          "xmin": 0.4694,
+          "ymin": 0.2044,
+          "xmax": 1.0196,
+          "ymax": 0.4833
+        }
+      },
+      {
+        "label": "truck",
+        "score": 0.617,
+        "box": {
+          "xmin": 0.1663,
+          "ymin": 0.1421,
+          "xmax": 1.0015,
+          "ymax": 0.866
+        }
+      }
+    ]
+  },
+  "payYYy-VpsE": {
+    "note": "meh: no cars",
+    "expectedCount": 0,
+    "detections": []
+  }
+}
