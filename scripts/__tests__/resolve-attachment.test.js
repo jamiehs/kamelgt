@@ -2,6 +2,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { buildTrackIndex } from '../lib/track-index.mjs';
 import { resolveAttachment } from '../lib/resolve-attachment.mjs';
+import { buildSchedule } from '../lib/schedule.mjs';
 
 // Integration tests against the real track-data.js, using real filenames
 // from #audi-setups and #nissan-setups.
@@ -153,5 +154,36 @@ describe('message text', () => {
         expect(exportOf('Silverstone_-_R_-_JDS.sto', { message: 'edited brandshatch set' })).toBe(
             'BRANDS_HATCH',
         );
+    });
+});
+
+// Layouts a filename can't tell apart, settled by the week the file was
+// posted in, from the real schedule (broadcasts.ts for past seasons).
+describe('past seasons decide the layout', () => {
+    let schedule;
+    beforeAll(() => {
+        schedule = buildSchedule();
+    });
+
+    it.each([
+        [
+            'F122_NZXT_SilverstoneH_1-5.sto',
+            '2026-06-27T10:00:00Z',
+            'SILVERSTONE_2008_HISTORICAL_GP',
+        ],
+        [
+            'Lgo26S3_Silverstone_Hist_R52.sto',
+            '2026-06-26T10:00:00Z',
+            'SILVERSTONE_2008_HISTORICAL_GP',
+        ],
+        ['maf_silver_26s3_r0.sto', '2026-06-22T10:00:00Z', 'SILVERSTONE_2008_HISTORICAL_GP'],
+        [
+            'Lgo26S1_Mexico_Nat_Hist_R64.sto',
+            '2026-01-02T10:00:00Z',
+            'HERMANOS_RODRIGUEZ_NATIONAL_HISTORIC',
+        ],
+        ['maf_oulton_26s3_r1.sto', '2026-08-29T10:00:00Z', 'OULTON_PARK_INTL_NO_CHICANES'],
+    ])('%s posted %s -> %s', (filename, timestamp, exportName) => {
+        expect(exportOf(filename, { timestamp, schedule })).toBe(exportName);
     });
 });
