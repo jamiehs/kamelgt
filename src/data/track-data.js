@@ -276,7 +276,7 @@ export const BRANDS_HATCH = {
             },
             {
                 file: 'brands-hatch/DWC_25S1_BrandsGP_Q3.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'brands-hatch/DWC_25S1_BrandsGP_R3.sto',
@@ -286,7 +286,7 @@ export const BRANDS_HATCH = {
             },
             {
                 file: 'brands-hatch/maf_brands_25s1_q5.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'brands-hatch/maf_brands_25s1_r5.sto',
@@ -368,7 +368,7 @@ export const DAYTONA = {
             },
             {
                 file: 'daytona/maf_daytona_24s4_q1.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'daytona/maf_daytona_24s4_r1.sto',
@@ -386,7 +386,7 @@ export const DAYTONA = {
         ],
         nissangtpzxt: [            {
                 file: 'daytona/Lgo26S4_Daytona_RC_Q20.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'daytona/Lgo26S4_Daytona_RC_R21.sto',
@@ -563,21 +563,21 @@ export const INDY_ROAD = {
             },
             {
                 file: 'indy-road/NX_A90GTO_IndyRoad_Q4.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'indy-road/NX_A90GTO_IndyRoad_R4.sto',
             },
             {
                 file: 'indy-road/maf_indy_26s3_q1.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'indy-road/maf_indy_26s3_r1.sto',
             },
             {
                 file: 'indy-road/maf_indy_26s3_q0.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'indy-road/maf_indy_26s3_r0.sto',
@@ -588,21 +588,21 @@ export const INDY_ROAD = {
         ],
         nissangtpzxt: [            {
                 file: 'indy-road/2026S4_indy_rd_q03.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'indy-road/2026S4_indy_rd_02.sto',
             },
             {
                 file: 'indy-road/F122_NZXT_Indianapolis22_1-3_Q.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'indy-road/F122_NZXT_Indianapolis22_1-3.sto',
             },
             {
                 file: 'indy-road/Lgo26S4_Indy_RC_Q60.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'indy-road/Lgo26S4_Indy_RC_R60.sto',
@@ -1035,7 +1035,7 @@ export const MOSPORT = {
         audi90gto: [
             {
                 file: 'ctmp/A90_Mosport__25S3_Y_Gijsen_Q.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'ctmp/A90_Mosport__25S3_Y_Gijsen_R.sto',
@@ -1045,14 +1045,14 @@ export const MOSPORT = {
             },
             {
                 file: 'ctmp/asc_mosport_26s4_q1b.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'ctmp/asc_mosport_26s4_r1b.sto',
             },
             {
                 file: 'ctmp/maf_mosport_26s4_q0.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'ctmp/maf_mosport_26s4_r0.sto',
@@ -1066,7 +1066,7 @@ export const MOSPORT = {
             },
             {
                 file: 'ctmp/Lgo26S4_Mosport_Q60.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'ctmp/Lgo26S4_Mosport_R61.sto',
@@ -1087,14 +1087,14 @@ export const MUGELLO = {
             },
             {
                 file: 'mugello/maf_mugello_25s1_q1.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'mugello/maf_mugello_25s1_r1.sto',
             },
             {
                 file: 'mugello/mugelloQ.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'mugello/mugello.sto',
@@ -1107,21 +1107,21 @@ export const MUGELLO = {
         nissangtpzxt: [
             {
                 file: 'mugello/Lgo26S4_Mugello_Q50.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'mugello/Lgo26S4_Mugello_R50.sto',
             },
             {
                 file: 'mugello/maf_mugello_26s4_q0.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'mugello/maf_mugello_26s4_r0.sto',
             },
             {
                 file: 'mugello/mugelloQ5.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'mugello/mugelloR5.sto',
@@ -1204,7 +1204,7 @@ export const NURBURGRING_GP = {
             },
             {
                 file: 'nurburgring-gp/Lgo26S3_Nur_BES_WEC_Q71.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'nurburgring-gp/Lgo26S3_Nur_BES_WEC_R71.sto',
@@ -1475,7 +1475,7 @@ export const QUALCOMM_CIRCUIT = {
     setups: {
         audi90gto: [            {
                 file: 'qualcomm-circuit/maf_qualcomm_26s3_q0.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'qualcomm-circuit/maf_qualcomm_26s3_r0.sto',
@@ -1484,14 +1484,14 @@ export const QUALCOMM_CIRCUIT = {
         nissangtpzxt: [
             {
                 file: 'qualcomm-circuit/F122_NZXT_Qualcomm_1-3_Q.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'qualcomm-circuit/F122_NZXT_Qualcomm_1-3.sto',
             },
             {
                 file: 'qualcomm-circuit/Lgo26S4_Qualcomm_Q02.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'qualcomm-circuit/Lgo26S4_Qualcomm_R02.sto',
@@ -1522,7 +1522,7 @@ export const ROAD_AMERICA = {
         audi90gto: [
             {
                 file: 'road-america/26s4-RoadAmerica27cQ.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'road-america/26s4-RoadAmerica27c.sto',
@@ -1532,7 +1532,7 @@ export const ROAD_AMERICA = {
             },
             {
                 file: 'road-america/maf_roadam_24s2_q2.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'road-america/maf_roadam_24s2_r4.sto',
@@ -1542,7 +1542,7 @@ export const ROAD_AMERICA = {
             },
             {
                 file: 'road-america/A90_RoadAmerica_25S2_Y_Gijsen_Q.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'road-america/A90_RoadAmerica_25S2_Y_Gijsen_R500.sto',
@@ -1550,7 +1550,7 @@ export const ROAD_AMERICA = {
         ],
         nissangtpzxt: [            {
                 file: 'road-america/F122_NZXT_RoadAmerica_2-1_Q.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'road-america/F122_NZXT_RoadAmerica_2-2.sto',
@@ -1616,7 +1616,7 @@ export const ROAD_ATLANTA = {
         nissangtpzxt: [
             {
                 file: 'road-atlanta/Lgo26S2_Road_Atlanta_Q81.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'road-atlanta/Lgo26S2_Road_Atlanta_R81.sto',
@@ -1648,7 +1648,7 @@ export const SANDOWN = {
         "audi90gto": [
             {
                 file: 'sandown/maf_sandown_26s4_q0.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'sandown/maf_sandown_26s4_r0.sto',
@@ -1660,7 +1660,7 @@ export const SANDOWN = {
             },
             {
                 file: 'sandown/Lgo26S4_Sandown_Q72.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'sandown/Lgo26S4_Sandown_R72.sto',
@@ -1680,7 +1680,7 @@ export const SEBRING = {
             },
             {
                 file: 'sebring/maf_sebring_23s4_q3p.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'sebring/maf_sebring_23s4_q3.sto',
@@ -1696,14 +1696,14 @@ export const SEBRING = {
         nissangtpzxt: [
             {
                 file: 'sebring/F122_NZXT_Sebring_2-1_Q.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'sebring/F122_NZXT_Sebring_2-1.sto',
             },
             {
                 file: 'sebring/Lgo26S4_Sebring_Q60.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'sebring/Lgo26S4_Sebring_R61.sto',
@@ -1771,7 +1771,7 @@ export const SNETTERTON_200 = {
             },
             {
                 file: 'snetterton/maf_snet_26s4_q0.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'snetterton/maf_snet_26s4_r0.sto',
@@ -1783,7 +1783,7 @@ export const SNETTERTON_200 = {
         "nissangtpzxt": [
             {
                 file: 'snetterton/Lgo26S4_Snetterton_200_Q61.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'snetterton/Lgo26S4_Snetterton_200_R61.sto',
@@ -1915,7 +1915,7 @@ export const SUMMIT_POINT = {
         audi90gto: [
             {
                 file: 'summit-point/A90_SummitPoint_25S2_Y_Gijsen_Q.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'summit-point/A90_SummitPoint_25S2_Y_Gijsen_R.sto',
@@ -1925,7 +1925,7 @@ export const SUMMIT_POINT = {
             },
             {
                 file: 'summit-point/maf_summit_25s2_q1.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'summit-point/maf_summit_25s2_r1.sto',
@@ -1940,14 +1940,14 @@ export const SUMMIT_POINT = {
         ],
         nissangtpzxt: [            {
                 file: 'summit-point/F122_NZXT_Summit_1-3_Q.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'summit-point/F122_NZXT_Summit_1-3.sto',
             },
             {
                 file: 'summit-point/Lgo26S4_Summit_Point_Q60.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'summit-point/Lgo26S4_Summit_Point_R61.sto',
@@ -1979,14 +1979,14 @@ export const SUZUKA = {
         nissangtpzxt: [
             {
                 file: 'suzuka/F122_NZXT_Suzuka_1-3_Q.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'suzuka/F122_NZXT_Suzuka_1-3.sto',
             },
             {
                 file: 'suzuka/Lgo26S4_Suzuka_Q70.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'suzuka/Lgo26S4_Suzuka_R71.sto',
@@ -2132,7 +2132,7 @@ export const VIR = {
             },
             {
                 file: 'vir/maf_vir_24s4_q0.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'vir/maf_vir_24s4_r0.sto',
@@ -2141,7 +2141,7 @@ export const VIR = {
         nissangtpzxt: [
             {
                 file: 'vir/F122_NZXT_VIR_1-1_Q.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'vir/F122_NZXT_VIR_1-1.sto',
@@ -2274,7 +2274,7 @@ export const ZOLDER = {
         "audi90gto": [
             {
                 file: 'zolder/26s4-Zoldergp19cQ.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'zolder/26s4-Zoldergp19c.sto',
@@ -2287,7 +2287,7 @@ export const ZOLDER = {
             },
             {
                 file: 'zolder/maf_zolder_24s4_q2.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'zolder/maf_zolder_24s4_r2.sto',
@@ -2296,14 +2296,14 @@ export const ZOLDER = {
         "nissangtpzxt": [
             {
                 file: 'zolder/BL26S4_Zolder_Q1.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'zolder/BL26S4_Zolder_R1.sto',
             },
             {
                 file: 'zolder/Lgo26S4_Zolder_GP_Q80.sto',
-                comment: QUAL
+                comment: QUAL,
             },
             {
                 file: 'zolder/Lgo26S4_Zolder_GP_R81.sto',
