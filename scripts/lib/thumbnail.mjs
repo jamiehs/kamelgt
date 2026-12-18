@@ -161,6 +161,11 @@ export function readSample(file, letterboxed = false) {
     );
 }
 
+/** Saves the 16:9 picture from inside YouTube's letterboxed hq1-hq3 frame. */
+export function cropLetterbox(src, dest) {
+    execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, '-vf', 'crop=iw:iw*9/16', dest]);
+}
+
 /** Downloads YouTube's own hq3 frame for a video. */
 export async function downloadYouTubeThumb(videoId, dest) {
     const res = await fetch(`https://img.youtube.com/vi/${videoId}/hq3.jpg`);

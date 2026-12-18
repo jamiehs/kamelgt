@@ -30,3 +30,7 @@ docs/superpowers/
 
 # local data and tools from setup-maintenance sessions
 working-data/
+
+# Optional car detector for thumbnail checks (npm run setup-vision)
+scripts/vision/node_modules/
+scripts/vision/models/

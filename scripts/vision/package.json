@@ -1,0 +1,9 @@
+{
+    "name": "kamelgt-vision",
+    "private": true,
+    "type": "module",
+    "description": "Optional: the car detector for thumbnail checks. Install with npm run setup-vision.",
+    "dependencies": {
+        "@huggingface/transformers": "4.3.2"
+    }
+}
