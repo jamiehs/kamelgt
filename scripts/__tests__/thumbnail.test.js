@@ -21,6 +21,7 @@ import {
     archiveFolder,
     grabFrames,
     shortError,
+    streamInfoArgs,
     archiveFileName,
     checkBroadcastThumbnail,
     startSecondsFromUrl,
@@ -437,5 +438,15 @@ describe('shortError', () => {
         expect(shortError({ message: 'see https://a.b/c?ip=1.2.3.4 now' })).toBe(
             'see <stream URL> now',
         );
+    });
+});
+
+describe('streamInfoArgs', () => {
+    it('asks for a direct file, never an HLS playlist that must be read from the start', () => {
+        // An m3u8 stream can't be seeked by byte range: a frame 43 minutes
+        // in meant downloading 43 minutes of 1440p video.
+        const args = streamInfoArgs('https://youtu.be/abcdefghijk?t=600');
+        expect(args[args.indexOf('-f') + 1]).toBe('bv*[protocol=https]');
+        expect(args.at(-1)).toBe('https://youtu.be/abcdefghijk');
     });
 });

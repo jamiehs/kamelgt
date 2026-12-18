@@ -51,6 +51,9 @@ const HUE_BINS = 12;
 
 // Frames grabbed at once: each is a few seconds of ffmpeg seeking the stream.
 const PARALLEL_GRABS = 4;
+// A grab normally takes 5-10 s. One taking this long is stuck: it is killed
+// and retried with a fresh URL.
+const GRAB_TIMEOUT_MS = 90 * 1000;
 
 // Where full-size frames are kept (git-ignored): header-image material.
 export const ARCHIVE_DIR = path.resolve(
@@ -213,22 +216,25 @@ export async function downloadYouTubeThumb(videoId, dest) {
  * for ffmpeg to seek in, and
  * the video's length in seconds (null when YouTube doesn't say).
  */
+export function streamInfoArgs(videoUrl) {
+    return [
+        '--quiet',
+        '--no-warnings',
+        // Only a direct file: ffmpeg seeks in it with HTTP range requests. An
+        // HLS playlist (m3u8, what "best" can be at 1440p) can't be seeked,
+        // so a frame 40 minutes in meant downloading 40 minutes of video.
+        '-f',
+        'bv*[protocol=https]',
+        '--print',
+        'duration',
+        '--print',
+        'url',
+        videoUrl.replace(/[?&]t=\d+/, ''),
+    ];
+}
+
 export function streamInfo(videoUrl) {
-    const out = execFileSync(
-        'yt-dlp',
-        [
-            '--quiet',
-            '--no-warnings',
-            '-f',
-            'bv*[ext=mp4]/bv*',
-            '--print',
-            'duration',
-            '--print',
-            'url',
-            videoUrl.replace(/[?&]t=\d+/, ''),
-        ],
-        { encoding: 'utf8' },
-    );
+    const out = execFileSync('yt-dlp', streamInfoArgs(videoUrl), { encoding: 'utf8' });
     const [durationLine, stream] = out.trim().split('\n');
     const duration = Number(durationLine);
     return { stream, duration: Number.isFinite(duration) && duration > 0 ? duration : null };
@@ -355,7 +361,9 @@ export async function grabCandidates(videoUrl, tempDir, { detector = null, log =
         },
         grabOne: async (stream, seconds) => {
             const file = path.join(tempDir, `frame-${seconds}.jpg`);
-            await execFileAsync('ffmpeg', grabArgs(stream, seconds, file));
+            await execFileAsync('ffmpeg', grabArgs(stream, seconds, file), {
+                timeout: GRAB_TIMEOUT_MS,
+            });
             return file;
         },
         log,
