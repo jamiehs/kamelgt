@@ -1,0 +1,129 @@
+// @vitest-environment node
+import { describe, it, expect, beforeAll } from 'vitest';
+import { buildTrackIndex } from '../lib/track-index.mjs';
+import { resolveAttachment } from '../lib/resolve-attachment.mjs';
+
+// Integration tests against the real track-data.js, using real filenames
+// from #audi-setups and #nissan-setups.
+
+let index;
+beforeAll(async () => {
+    index = await buildTrackIndex();
+});
+
+// No schedule entries cover these timestamps, so the schedule never decides.
+const NO_SCHEDULE = [{ exportName: 'SEBRING', weekStart: '2099-01-01' }];
+
+const resolve = (
+    filename,
+    { message = '', timestamp = '2026-11-01T12:00:00Z', schedule = NO_SCHEDULE } = {},
+) => resolveAttachment({ filename, messageContent: message, timestamp }, index, schedule);
+const exportOf = (...args) => resolve(...args).resolved?.exportName ?? null;
+
+describe('ordinary filenames', () => {
+    it.each([
+        ['maf_sebring_23s4_q3.sto', 'SEBRING'],
+        ['Lgo26S4_Zolder_GP_Q80.sto', 'ZOLDER'],
+        ['F122_NZXT_VIR_1-1_Q.sto', 'VIR'],
+        ['26s4-Mugello19c.sto', 'MUGELLO'],
+        ['JdelOlmoAudiSuzuka25S3.sto', 'SUZUKA'],
+    ])('%s -> %s', (filename, exportName) => {
+        expect(exportOf(filename)).toBe(exportName);
+    });
+});
+
+describe('Road Atlanta vs EchoPark (Atlanta) Road', () => {
+    it.each([
+        ['Lgo26S2_Road_Atlanta_Q81.sto', 'ROAD_ATLANTA'],
+        ['2026S2_RAtlanta_4.5.sto', 'ROAD_ATLANTA'],
+        ['ratlanta.sto', 'ROAD_ATLANTA'],
+        ['RoadAtlanta23S3D2.sto', 'ROAD_ATLANTA'],
+        ['atlanta-roval.sto', 'ATLANTA_2008_ROAD'],
+        ['EchoPark_R1.sto', 'ATLANTA_2008_ROAD'],
+        ['Echo_Park_Q.sto', 'ATLANTA_2008_ROAD'],
+    ])('%s -> %s', (filename, exportName) => {
+        expect(exportOf(filename)).toBe(exportName);
+    });
+
+    it('leaves a bare "atlanta" undecided outside the schedule', () => {
+        const { resolved, candidates } = resolve('atlanta_q1.sto');
+        expect(resolved).toBeNull();
+        expect(candidates.map((c) => c.exportName).sort()).toEqual([
+            'ATLANTA_2008_ROAD',
+            'ROAD_ATLANTA',
+        ]);
+    });
+});
+
+describe('retitled setups that name two tracks', () => {
+    const WG_TO_DAYTONA = 'Lgo26S3_WG_Classic_Boot_Q41_Turned_BW_Daytona_Q.sto';
+    const SUMMIT_TO_VIR = 'asg-summit-r-NGTP_VIR_Full_R_v1-4.sto';
+    const MOSPORT_TO_ZOLDER = 'maf_mosport_26s4_q0_zolder.sto';
+
+    it('still resolves the original, unretitled file', () => {
+        expect(exportOf('Lgo26S3_WG_Classic_Boot_Q41.sto')).toBe('WATKINS_GLEN_BOOT');
+    });
+
+    it('does not take the first track named', () => {
+        expect(resolve(WG_TO_DAYTONA).resolved).toBeNull();
+        expect(resolve(SUMMIT_TO_VIR).resolved).toBeNull();
+        expect(resolve(MOSPORT_TO_ZOLDER).resolved).toBeNull();
+    });
+
+    it('offers both tracks as candidates', () => {
+        const folders = resolve(SUMMIT_TO_VIR)
+            .candidates.map((c) => c.folderName)
+            .sort();
+        expect(folders).toEqual(['summit-point', 'vir']);
+    });
+
+    it('lets the schedule pick the track being raced (Daytona week)', () => {
+        const schedule = [
+            { exportName: 'DAYTONA_ROAD', weekStart: '2026-11-03' },
+            { exportName: 'SUZUKA', weekStart: '2026-11-10' },
+        ];
+        const { resolved } = resolve(WG_TO_DAYTONA, {
+            timestamp: '2026-11-07T12:00:00Z',
+            schedule,
+        });
+        expect(resolved?.folderName).toBe(index.folderFor('DAYTONA_ROAD'));
+    });
+
+    it('lets the schedule pick the track being raced (Zolder week)', () => {
+        const schedule = [
+            { exportName: 'ROAD_AMERICA', weekStart: '2026-11-17' },
+            { exportName: 'ZOLDER', weekStart: '2026-11-24' },
+            { exportName: 'MUGELLO', weekStart: '2026-12-01' },
+        ];
+        expect(exportOf(MOSPORT_TO_ZOLDER, { timestamp: '2026-11-24T20:00:00Z', schedule })).toBe(
+            'ZOLDER',
+        );
+    });
+
+    it('lets the message pick between the tracks named', () => {
+        expect(exportOf(SUMMIT_TO_VIR, { message: 'My VIR setup for this week' })).toBe('VIR');
+    });
+});
+
+describe('message text', () => {
+    it('does not decide when it mentions both tracks the filename named', () => {
+        // Real upload: a Donington setup with Spa gears, posted for Spa week.
+        const { resolved, candidates } = resolve('26s2-Spa_DoningtonmodifiedQ.sto', {
+            message: 'Will drive that. Donington set (Audrius) with spa gears from 2025s2.',
+        });
+        expect(resolved).toBeNull();
+        expect(candidates.map((c) => c.folderName).sort()).toEqual(['donington', 'spa']);
+    });
+
+    it('ignores layout words when counting the tracks a filename names', () => {
+        expect(exportOf('2026S2_Donington_National_2.sto')).toBe('DONINGTON_PARK');
+        expect(exportOf('999_-_aragon_out_q.sto')).toBe('ARAGON_OUTER');
+        expect(exportOf('BATHURST_ON_GARBAGE_TIRE.sto')).toBe('BATHURST');
+    });
+
+    it('is used when the filename names no track', () => {
+        expect(exportOf('Silverstone_-_R_-_JDS.sto', { message: 'edited brandshatch set' })).toBe(
+            'BRANDS_HATCH',
+        );
+    });
+});

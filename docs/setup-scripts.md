@@ -30,13 +30,18 @@ Scans up to 2 years of history in both channels and downloads only files that au
 
 ### How track resolution works
 
-Each attachment goes through three stages in order:
+The rules live in `scripts/lib/resolve-attachment.mjs`. Filenames are typed by tired racers (sometimes in VR), so they are rarely clean. Each attachment goes through these stages:
 
-1. **Filename tokens** — the filename is split into tokens (e.g. `maf_donington_26s2_r2.sto` → `donington`, `26s2`, `r2`). Each meaningful token is fuzzy-searched against the track index. First hit wins.
-2. **Message text** — if no token matched, the message body is searched instead.
-3. **Interactive** — if still unresolved, the script prints the filename and message excerpt and prompts you to type a track name. Tab completion is available over all known folder names. Press Enter to skip the file.
+1. **Filename** — the name is split into tokens (`maf_donington_26s2_r2.sto` → `maf`, `donington`, `26s2`, `r2`). Qual/race markers, car words (`audi`, `ngtp`, `nzxt`…) and layout or filler words (`national`, `full`, `classic`, `tire`…) are never treated as track names.
+   - Neighbouring tokens are also tried joined, as exact names only: `Road_Atlanta` → "roadatlanta", `atlanta-roval` → "atlantaroval".
+   - A token **names** a track when it exactly matches a title, alias, folder or whole word (`RAtlanta`, `WG`, `MIA`). If exactly one track is named, that's the answer.
+   - **If two tracks are named, neither is taken.** Racers often build a setup from last week's track and append the new track's name (`Lgo26S3_WG_Classic_Boot_Q41_Turned_BW_Daytona_Q.sto`), so the first name is often the wrong one.
+   - If nothing is named exactly, the first token with a single fuzzy match wins (e.g. `Portlmao` → Algarve).
+2. **Message text** — used when the filename named nothing. When the filename named two tracks, the message only decides if it mentions exactly one of them ("Donington set with spa gears" mentions both, so it doesn't).
+3. **Season schedule** — if still undecided, the track scheduled this week or next (from `season-setups.ts`) wins, if exactly one candidate is on it. This is what settles retitled setups during the race week.
+4. **Interactive** — if still unresolved, the script prints the filename and message excerpt and prompts you to type a track name. Tab completion is available over all known folder names. Press Enter to skip the file. Skipped silently in single-track mode.
 
-Fuzzy matching handles accent differences and alternate spellings without exact names — "panorama" resolves to Bathurst, "americas" to COTA, "rodriguez" to Mexico.
+To teach it a new nickname or abbreviation, add it to the track's `aliases` in `track-data.js` (see `src/data/track-nicknames.txt`).
 
 ### Author deduplication
 

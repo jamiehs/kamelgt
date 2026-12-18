@@ -14,6 +14,9 @@ How to use it:
 - Don't add a name that's already part of the title. Search matches part of
   a name, so "Brands" finds "Brands Hatch".
 - PIR means Portland in this series. Don't give it to Phoenix as well.
+- Aliases also teach fetch-setups to recognise setup filenames. Short forms
+  racers type ("RAtlanta", "RoadAm", "WG") are worth adding. "Atlanta" alone
+  is ambiguous (Road Atlanta vs EchoPark), so leave it out of both.
 
 Left out on purpose (rarely used): Temple of Speed, Hendricks Field,
 Magdalena Mixhuca, Circuito Internazionale Santa Monica (Misano), Oyama
@@ -84,9 +87,9 @@ WeatherTech Raceway Laguna Seca [added]: Laguna Seca, Mazda Raceway Laguna Seca 
 Indianapolis Motor Speedway: Indy, The Brickyard [added], IMS [added]
 Circuit of the Americas: COTA
 Miami International Autodrome: MIA
-Watkins Glen International: The Glen [added], Watkins Glen
-Road America: Elkhart Lake [added]
-Michelin Raceway Road Atlanta [added]: Road Atlanta
+Watkins Glen International: The Glen [added], Watkins Glen, WG [added]
+Road America: Elkhart Lake [added], RoadAm [added], RA500
+Michelin Raceway Road Atlanta [added]: Road Atlanta, RAtlanta [added]
 Sebring International Raceway [added]: Sebring
 Virginia International Raceway: VIR
 Mid-Ohio Sports Car Course: Mid-Ohio
@@ -113,7 +116,7 @@ Burke Lakefront Airport: Cleveland
 
 Daytona International Speedway: Daytona, World Center of Racing
 Homestead-Miami Speedway: Homestead
-EchoPark Speedway: Atlanta Motor Speedway [added]
+EchoPark Speedway: EchoPark [added], Echo Park [added], Atlanta Roval [added], Atlanta Motor Speedway [added]
 Auto Club Speedway: California Speedway [added], Fontana [added]
 Charlotte Motor Speedway [added]: Lowe's Motor Speedway, Charlotte, The Roval
 World Wide Technology Raceway: Gateway Motorsports Park, Gateway International Raceway, Gateway

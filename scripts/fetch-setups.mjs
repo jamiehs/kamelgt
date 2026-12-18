@@ -5,9 +5,9 @@ import path from 'path';
 
 import { fetchSetupAttachments, downloadFile } from './lib/discord-fetch.mjs';
 import { buildTrackIndex } from './lib/track-index.mjs';
-import { buildSchedule, pickBySchedule } from './lib/schedule.mjs';
+import { buildSchedule } from './lib/schedule.mjs';
+import { resolveAttachment } from './lib/resolve-attachment.mjs';
 import { detectType } from './lib/parse-filename.mjs';
-import { isTrackCandidateToken } from './lib/track-match-tokens.mjs';
 import { writeMeta } from './lib/meta.mjs';
 import { prompt } from './lib/prompt.mjs';
 
@@ -116,46 +116,11 @@ for (const channel of CHANNELS) {
             continue;
         }
 
-        // Stage 1: filename tokens — iterate all; stop early on unambiguous hit
-        // isTrackCandidateToken excludes qual/race markers and car/series words
-        // (e.g. "quali", "audi"): they're not track names, but short ones can
-        // fuzzy-match a real track in the index (e.g. "quali" ~ "Qualcomm
-        // Circuit", "audi" ~ "Mosport"), silently misfiling the setup.
-        const filenameTokens = attachment.filename
-            .replace(/\.[^.]+$/, '')
-            .split(/[_\-. ]+/)
-            .map((t) => t.replace(/\d+[cfCF]$/, '')) // strip temp suffix, e.g. MIA46c → MIA
-            .filter(isTrackCandidateToken);
-        let resolved = null;
-        let candidates = [];
-        for (const token of filenameTokens) {
-            const hits = trackIndex.resolveAll(token);
-            if (hits.length === 1) {
-                resolved = hits[0];
-                break;
-            }
-            if (hits.length > 1 && candidates.length === 0) {
-                candidates = hits; // first multi-match token wins; Stage 2 can still override via message
-            }
-        }
-
-        // Stage 2: message text match — message overrides filename candidates
-        if (!resolved && attachment.messageContent) {
-            const hits = trackIndex.resolveAll(attachment.messageContent);
-            if (hits.length === 1) {
-                resolved = hits[0];
-            } else if (hits.length > 1) {
-                candidates = hits;
-            }
-        }
-
-        // Stage 3: season heuristic
-        if (!resolved && candidates.length > 0) {
-            const pick = pickBySchedule(candidates, attachment.timestamp, schedule);
-            if (pick) {
-                resolved = pick;
-                console.log(`  ↳ auto-resolved by season schedule: ${pick.folderName}`);
-            }
+        // Stages 1-3: filename, message text, season schedule.
+        // See scripts/lib/resolve-attachment.mjs for the rules.
+        let { resolved, candidates, how } = resolveAttachment(attachment, trackIndex, schedule);
+        if (how === 'schedule') {
+            console.log(`  ↳ auto-resolved by season schedule: ${resolved.folderName}`);
         }
 
         // Stage 4: interactive (skipped in track-specific mode)

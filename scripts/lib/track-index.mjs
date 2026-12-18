@@ -8,6 +8,11 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '../..');
 const TRACK_DATA_PATH = path.join(PROJECT_ROOT, 'src/data/track-data.js');
 
+// Lowercase, accent-free, letters and digits only: "Road Atlanta" -> "roadatlanta".
+function compact(str) {
+    return normalize(str).replace(/[^a-z0-9]/g, '');
+}
+
 function normalize(str) {
     return (str || '')
         .normalize('NFD')
@@ -61,7 +66,15 @@ async function buildTrackIndex() {
         entries.push({
             exportName,
             folderName,
-            searchText: buildSearchText(exportName, value.title, value.alternateTitle, value.aliases),
+            searchText: buildSearchText(
+                exportName,
+                value.title,
+                value.alternateTitle,
+                value.aliases,
+            ),
+            compactNames: [folderName, value.title, value.alternateTitle, ...(value.aliases ?? [])]
+                .filter(Boolean)
+                .map(compact),
         });
     }
 
@@ -77,13 +90,34 @@ async function buildTrackIndex() {
 
     return {
         folderNames,
-        // Returns all { exportName, folderName } candidates, deduped by folderName.
-        // Exact-substring pass still returns [singleMatch] (unambiguous by definition).
-        resolveAll(text) {
+        // Exact passes only (compact name, folder substring, whole word).
+        // Returns [entry] when they settle on one track, otherwise []. A hit
+        // here means the text really names the track, not just resembles it.
+        resolveStrong(text) {
             const t = text?.trim();
             if (!t || t.length < 2) return [];
 
-            const queryNorm = normalize(t).replace(/[^a-z0-9]/g, '');
+            const queryNorm = compact(t);
+
+            // Exact compact-name match: the query equals a title, alias or
+            // folder with spaces and punctuation removed ("RAtlanta",
+            // "atlanta-roval" joined). Most precise signal, so it goes first.
+            const compactFolders = [
+                ...new Set(
+                    entries
+                        .filter((e) => e.compactNames.includes(queryNorm))
+                        .map((e) => e.folderName),
+                ),
+            ];
+            if (compactFolders.length === 1) {
+                return [
+                    entries.find(
+                        (e) =>
+                            e.folderName === compactFolders[0] &&
+                            e.compactNames.includes(queryNorm),
+                    ),
+                ];
+            }
             const subMatch = entries
                 .filter((e) => {
                     const fNorm = normalize(e.folderName).replace(/[^a-z0-9]/g, '');
@@ -105,6 +139,17 @@ async function buildTrackIndex() {
                 return [wordMatches.find((e) => e.folderName === wordFolders[0])];
             }
 
+            return [];
+        },
+        // Returns all { exportName, folderName } candidates, deduped by folderName.
+        // Exact-substring pass still returns [singleMatch] (unambiguous by definition).
+        resolveAll(text) {
+            const t = text?.trim();
+            if (!t || t.length < 2) return [];
+
+            const strong = this.resolveStrong(t);
+            if (strong.length) return strong;
+
             const results = fuse.search(t);
             // Dedupe by folderName, keeping the entry with the lowest (best) score.
             const byFolder = new Map();
@@ -115,6 +160,20 @@ async function buildTrackIndex() {
                 }
             }
             return [...byFolder.values()].map((v) => v.item);
+        },
+        // Only the exact compact-name match: no substring, word or fuzzy passes.
+        // Used for joined filename tokens, where fuzzy hits would be noise.
+        resolveExact(text) {
+            const queryNorm = compact(text ?? '');
+            // Two letters is enough here: only deliberate aliases ("WG") are that short.
+            if (queryNorm.length < 2) return [];
+            const hits = entries.filter((e) => e.compactNames.includes(queryNorm));
+            const folders = [...new Set(hits.map((e) => e.folderName))];
+            return folders.map((f) => hits.find((e) => e.folderName === f));
+        },
+        // The setups folder an export uses (shared-setups exports report their base's folder).
+        folderFor(exportName) {
+            return entries.find((e) => e.exportName === exportName)?.folderName ?? null;
         },
         // Returns { exportName, folderName } or null.
         resolve(text) {

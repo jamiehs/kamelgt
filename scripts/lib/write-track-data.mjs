@@ -54,7 +54,11 @@ function insertEntries(content, exportName, carName, entries) {
         const lineStart = content.lastIndexOf('\n', bounds.start) + 1;
         const indent = content.slice(lineStart).match(/^ */)[0];
         return (
-            content.slice(0, bounds.start + 1) + '\n' + toInsert + indent + content.slice(bounds.end)
+            content.slice(0, bounds.start + 1) +
+            '\n' +
+            toInsert +
+            indent +
+            content.slice(bounds.end)
         );
     }
     // Insert right after '[', skipping an immediate newline so entries stay on their own lines.

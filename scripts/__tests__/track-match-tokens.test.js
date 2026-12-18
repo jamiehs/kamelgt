@@ -28,6 +28,22 @@ describe('isTrackCandidateToken', () => {
         expect(isTrackCandidateToken('123')).toBe(false);
     });
 
+    it('rejects Nissan car words used in filenames (NGTP, NZXT)', () => {
+        // "NGTP" fuzzy-matched Donington, so every F122_NGTP_<Track> file
+        // (Ferran Grau) resolved to Donington before its real track name.
+        expect(isTrackCandidateToken('NGTP')).toBe(false);
+        expect(isTrackCandidateToken('NZXT')).toBe(false);
+    });
+
+    it('rejects layout and filler words that only name a track by accident', () => {
+        // "National" is unique to Hermanos Rodríguez National Historic, and
+        // "out" to Oulton Park "Intl w/out Hislop", but in a filename they
+        // describe a layout ("Donington_National") or are noise.
+        for (const word of ['National', 'Historic', 'Full', 'out', 'Outer', 'Sprint', 'Combined']) {
+            expect(isTrackCandidateToken(word)).toBe(false);
+        }
+    });
+
     it('accepts plausible track-name tokens', () => {
         expect(isTrackCandidateToken('Barcelona')).toBe(true);
         expect(isTrackCandidateToken('Mosport')).toBe(true);

@@ -48,4 +48,12 @@ describe('pickBySchedule', () => {
         const result = pickBySchedule(candidates, '2026-06-01T12:00:00Z', SCHEDULE);
         expect(result).toBeNull();
     });
+
+    it('compares folders when schedule entries carry one', () => {
+        // DAYTONA and DAYTONA_ROAD are different exports that share one setups folder.
+        const schedule = [{ exportName: 'DAYTONA_ROAD', folderName: 'daytona', weekStart: '2026-11-03' }];
+        const daytona = { exportName: 'DAYTONA', folderName: 'daytona' };
+        const wg = { exportName: 'WATKINS_GLEN_BOOT', folderName: 'watkins-glen' };
+        expect(pickBySchedule([wg, daytona], '2026-11-07T12:00:00Z', schedule)).toBe(daytona);
+    });
 });

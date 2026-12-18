@@ -109,3 +109,27 @@ describe('resolveAll', () => {
         expect(results[0].folderName).toBe('barber');
     });
 });
+
+describe('exact compact names', () => {
+    // A query that equals a track's title, alias or folder once spaces and
+    // punctuation are removed wins outright, before any fuzzy matching.
+    it.each([
+        ['roadatlanta', 'ROAD_ATLANTA'],
+        ['ratlanta', 'ROAD_ATLANTA'],
+        ['atlantaroval', 'ATLANTA_2008_ROAD'],
+        ['echopark', 'ATLANTA_2008_ROAD'],
+        ['roadam', 'ROAD_AMERICA'],
+    ])('resolves %s to %s', (query, exportName) => {
+        expect(index.resolveAll(query).map((h) => h.exportName)).toEqual([exportName]);
+    });
+});
+
+describe('folderFor', () => {
+    it('gives tracks that share setups the same folder', () => {
+        expect(index.folderFor('DAYTONA_ROAD')).toBe(index.folderFor('DAYTONA'));
+    });
+
+    it('returns null for an unknown export', () => {
+        expect(index.folderFor('NOT_A_TRACK')).toBeNull();
+    });
+});

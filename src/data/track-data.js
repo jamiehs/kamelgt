@@ -96,7 +96,7 @@ export const ALGARVE = {
 export const ATLANTA_2008_ROAD = {
     title: 'EchoPark Speedway (Atlanta) - Road',
     alternateTitle: 'EchoPark Speedway (Atlanta) - Road - 2008',
-    aliases: ['Atlanta Motor Speedway', 'Atlanta Road Course'],
+    aliases: ['EchoPark', 'Echo Park', 'Atlanta Roval', 'Atlanta Motor Speedway', 'Atlanta Road Course'],
 };
 export const AUTO_CLUB_COMPETITION = {
     title: 'Auto Club Speedway - Competition',
@@ -1416,7 +1416,7 @@ export const RED_BULL_RING = {
 };
 export const ROAD_AMERICA = {
     title: 'Road America',
-    aliases: ['Elkhart Lake'],
+    aliases: ['Elkhart Lake', 'RoadAm'],
     setups: {
         audi90gto: [
             {
@@ -1465,7 +1465,7 @@ export const ROAD_AMERICA_500 = {
 };
 export const ROAD_ATLANTA = {
     title: 'Road Atlanta',
-    aliases: ['Michelin Raceway'],
+    aliases: ['Michelin Raceway', 'RAtlanta'],
     setups: {
         audi90gto: [
             {
@@ -2004,7 +2004,7 @@ export const VIR = {
 export const WATKINS_GLEN_BOOT = {
     title: 'Watkins Glen - Boot',
     alternateTitle: 'Watkins Glen International - Boot',
-    aliases: ['The Glen'],
+    aliases: ['The Glen', 'WG'],
     setups: {
         audi90gto: [
             {
@@ -2049,13 +2049,13 @@ export const WATKINS_GLEN_BOOT = {
 export const WATKINS_GLEN_CLASSIC = {
     title: 'Watkins Glen - Classic',
     alternateTitle: 'Watkins Glen International - Classic',
-    aliases: ['The Glen'],
+    aliases: ['The Glen', 'WG'],
     setups: WATKINS_GLEN_BOOT.setups,
 };
 export const WATKINS_GLEN_CLASSIC_BOOT = {
     title: 'Watkins Glen - Classic Boot',
     alternateTitle: 'Watkins Glen International - Classic Boot',
-    aliases: ['The Glen'],
+    aliases: ['The Glen', 'WG'],
     setups: WATKINS_GLEN_BOOT.setups,
 };
 export const WATKINS_GLEN_CUP = {

@@ -25,13 +25,19 @@ function buildSchedule() {
 function pickBySchedule(candidates, timestamp, schedule) {
     const date = new Date(timestamp);
     // Last schedule entry whose weekStart is on or before the attachment date
-    const idx = schedule.findLastIndex(
-        (e) => new Date(e.weekStart + 'T00:00:00Z') <= date,
-    );
+    const idx = schedule.findLastIndex((e) => new Date(e.weekStart + 'T00:00:00Z') <= date);
     if (idx === -1) return null;
 
-    const relevant = schedule.slice(idx, idx + 2).map((e) => e.exportName);
-    const matches = candidates.filter((c) => relevant.includes(c.exportName));
+    // Compare folders when the schedule has them: tracks that share setups
+    // (e.g. DAYTONA and DAYTONA_ROAD) are different exports but one folder.
+    const relevant = schedule.slice(idx, idx + 2);
+    const matches = candidates.filter((c) =>
+        relevant.some((e) =>
+            e.folderName && c.folderName
+                ? e.folderName === c.folderName
+                : e.exportName === c.exportName,
+        ),
+    );
     return matches.length === 1 ? matches[0] : null;
 }
 
