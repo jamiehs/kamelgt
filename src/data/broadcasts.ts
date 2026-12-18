@@ -1808,7 +1808,7 @@ const broadcasts: any[] = [
     {
         id: '25S2',
         label: '2025 Season 2',
-        startDate: '2024-03-18',
+        startDate: '2025-03-18',
         endDate: '2025-06-03',
         youTube: [
             {
@@ -2091,7 +2091,7 @@ const broadcasts: any[] = [
         id: '26S3',
         label: '2026 Season 3',
         startDate: '2026-06-16',
-        endDate: '2026-09-08',
+        endDate: '2026-09-01',
         youTube: [
             {
                 ...tracks.PHILLIP_ISLAND,
@@ -2147,7 +2147,7 @@ const broadcasts: any[] = [
         id: '26S4',
         label: '2026 Season 4',
         startDate: '2026-09-15',
-        endDate: '2026-12-08',
+        endDate: '2026-12-01',
         youTube: [
             {
                 ...tracks.MOSPORT,
