@@ -167,6 +167,9 @@ search support, not the official Data API.
 - **Thumbnail:** after writing the URL, the script checks YouTube's
   thumbnail for the new broadcast, as `fix-thumbnails` does (below). If it
   fails, you'll get a contact sheet of frames to pick from.
+- **Frame archive:** every new broadcast also gets 12 full-resolution race
+  frames saved in `thumbnail-archive/` (below), pass or fail. That adds about
+  a minute to the run.
 
 ---
 
@@ -231,3 +234,21 @@ Without `--pick`, or with no terminal to ask in, every failure gets the
 automatic pick. Review with
 `git diff src/data/broadcasts.ts scripts/data/thumbnail-keep.json` and look
 at the new images before committing.
+
+### The frame archive
+
+Whenever frames are grabbed (every `add-broadcast`, and each failure in
+`fix-thumbnails`), they are kept at the best resolution YouTube has, up to
+2560x1440 on recent broadcasts, in a git-ignored folder:
+
+```
+thumbnail-archive/26S4/r10-road-america/
+    cars-14 1h02m15s.jpg     car count first (with the detector), then the time
+    cars-09 0h48m40s.jpg
+    ...
+    sheet.jpg                all of them on one numbered page
+```
+
+Title cards are left out. Sort by name, descending, to see the busiest frames
+first: handy for a fundraiser header image. Re-running replaces that
+broadcast's folder. Expect a few MB per broadcast.

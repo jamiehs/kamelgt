@@ -14,7 +14,12 @@ import {
     insertUrl,
     insertThumb,
 } from './lib/broadcast-data.mjs';
-import { checkFfmpegAvailable, checkBroadcastThumbnail } from './lib/thumbnail.mjs';
+import {
+    checkFfmpegAvailable,
+    checkBroadcastThumbnail,
+    ARCHIVE_DIR,
+    shortError,
+} from './lib/thumbnail.mjs';
 import { loadCarDetector, VISION_HINT } from './lib/car-detector.mjs';
 import { interactiveChooser, autoChooser } from './lib/frame-picker.mjs';
 import { checkYtDlpAvailable, searchYouTube } from './lib/yt-search.mjs';
@@ -63,6 +68,8 @@ async function fixThumbnail(content, block, roundNumber, url) {
             tempDir,
             detector,
             carLine: 'empty',
+            archiveRoot: ARCHIVE_DIR,
+            archiveAlways: true,
             choose: process.stdin.isTTY ? interactiveChooser() : autoChooser,
             log: console.log,
         });
@@ -89,7 +96,7 @@ async function fixThumbnail(content, block, roundNumber, url) {
         console.log(`  ✓ Saved public${result.thumb}`);
         return updated;
     } catch (err) {
-        console.warn(`  Thumbnail check failed: ${err.stderr?.toString() || err.message}`);
+        console.warn(`  Thumbnail check failed: ${shortError(err)}`);
         return content;
     } finally {
         rmSync(tempDir, { recursive: true, force: true });

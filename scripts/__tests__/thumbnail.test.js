@@ -1,5 +1,14 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync } from 'fs';
+import {
+    mkdtempSync,
+    mkdirSync,
+    writeFileSync,
+    readFileSync,
+    readdirSync,
+    existsSync,
+    copyFileSync,
+    rmSync,
+} from 'fs';
 import { tmpdir } from 'os';
 import path from 'path';
 import {
@@ -9,6 +18,10 @@ import {
     thumbnailFailure,
     cropLetterboxArgs,
     scoreCandidates,
+    archiveFolder,
+    grabFrames,
+    shortError,
+    archiveFileName,
     checkBroadcastThumbnail,
     startSecondsFromUrl,
     thumbFileName,
@@ -156,7 +169,12 @@ describe('checkBroadcastThumbnail', () => {
         const candidates = Array.from({ length: frames }, (_, i) => {
             const file = path.join(root, `frame${i + 1}.jpg`);
             writeFileSync(file, `frame ${i + 1}`);
-            return { file, seconds: 3000 + i * 100, score: RACING, cars: null };
+            return {
+                file,
+                seconds: 3000 + i * 100,
+                score: RACING,
+                cars: { count: i + 3, largestShare: 0.1, largestCut: false },
+            };
         });
         const grab = vi.fn(async () => candidates);
         const options = {
@@ -168,6 +186,7 @@ describe('checkBroadcastThumbnail', () => {
             keepPath: path.join(root, 'keep.json'),
             download: async (id, dest) => writeFileSync(dest, 'hq3'),
             scoreThumb: () => score,
+            saveThumb: copyFileSync,
             grab,
         };
         return { root, options, grab };
@@ -202,11 +221,11 @@ describe('checkBroadcastThumbnail', () => {
         expect(choose.mock.calls[0][1].reason).toBe('title-card');
     });
 
-    it('saves the automatic pick by default', async () => {
+    it('saves the automatic pick (most cars) by default', async () => {
         const { root, options } = setup({ frames: 3 });
         const result = await checkBroadcastThumbnail(URL, options);
         expect(result.status).toBe('fixed');
-        expect(readFileSync(thumbPath(root), 'utf8')).toBe('frame 2');
+        expect(readFileSync(thumbPath(root), 'utf8')).toBe('frame 3');
     });
 
     it('records a keep in the keep list and saves nothing', async () => {
@@ -227,6 +246,47 @@ describe('checkBroadcastThumbnail', () => {
         expect(result.status).toBe('skipped');
         expect(existsSync(options.keepPath)).toBe(false);
         expect(existsSync(thumbPath(root))).toBe(false);
+    });
+
+    it('archives every racing frame and the sheet', async () => {
+        const { root, options } = setup();
+        const archiveRoot = path.join(root, 'archive');
+        const makeSheet = vi.fn((tiles, dest) => writeFileSync(dest, 'sheet'));
+        await checkBroadcastThumbnail(URL, { ...options, archiveRoot, makeSheet });
+        const folder = path.join(archiveRoot, '26S4/r10-road-america');
+        expect(readdirSync(folder).sort()).toEqual([
+            'cars-03 0h50m00s.jpg',
+            'cars-04 0h51m40s.jpg',
+            'sheet.jpg',
+        ]);
+        expect(readFileSync(path.join(folder, 'cars-04 0h51m40s.jpg'), 'utf8')).toBe('frame 2');
+        expect(makeSheet.mock.calls[0][0].map((t) => t.label)).toEqual(['1', '2']);
+    });
+
+    it("archives a passing thumbnail's frames when asked to always", async () => {
+        const { root, options, grab } = setup({ score: RACING });
+        const archiveRoot = path.join(root, 'archive');
+        const makeSheet = (tiles, dest) => writeFileSync(dest, 'sheet');
+        const result = await checkBroadcastThumbnail(URL, {
+            ...options,
+            archiveRoot,
+            archiveAlways: true,
+            makeSheet,
+        });
+        expect(result.status).toBe('ok');
+        expect(grab).toHaveBeenCalled();
+        expect(readdirSync(path.join(archiveRoot, '26S4/r10-road-america'))).toHaveLength(3);
+    });
+
+    it("replaces an earlier run's archive folder", async () => {
+        const { root, options } = setup();
+        const archiveRoot = path.join(root, 'archive');
+        const folder = path.join(archiveRoot, '26S4/r10-road-america');
+        mkdirSync(folder, { recursive: true });
+        writeFileSync(path.join(folder, 'cars-01 0h10m00s.jpg'), 'old');
+        const makeSheet = (tiles, dest) => writeFileSync(dest, 'sheet');
+        await checkBroadcastThumbnail(URL, { ...options, archiveRoot, makeSheet });
+        expect(readdirSync(folder)).not.toContain('cars-01 0h10m00s.jpg');
     });
 
     it('judges on colour alone when the detector throws', async () => {
@@ -297,5 +357,85 @@ describe('scoreCandidates', () => {
         };
         const out = await scoreCandidates(frames, { detector: null, score, log: () => {} });
         expect(out.map((c) => c.file)).toEqual(['a.jpg']);
+    });
+});
+
+describe('archiveFolder', () => {
+    it('names the folder by season, round and track', () => {
+        expect(archiveFolder('/a', '26S4', 10, 'ROAD_AMERICA')).toBe('/a/26S4/r10-road-america');
+    });
+});
+
+describe('archiveFileName', () => {
+    it('leads with the car count, so busy frames sort together', () => {
+        const cars = { count: 14, largestShare: 0.1, largestCut: false };
+        expect(archiveFileName(3735, cars)).toBe('cars-14 1h02m15s.jpg');
+    });
+    it('pads the count and the time', () => {
+        const cars = { count: 3, largestShare: 0.1, largestCut: false };
+        expect(archiveFileName(300, cars)).toBe('cars-03 0h05m00s.jpg');
+    });
+    it('uses the time alone without car counts', () => {
+        expect(archiveFileName(300, null)).toBe('0h05m00s.jpg');
+    });
+});
+
+describe('grabFrames', () => {
+    it('retries failed frames with a fresh stream URL', async () => {
+        let urls = 0;
+        const getStream = async () => `url${++urls}`;
+        const tried = [];
+        // The first URL is refused; the second works.
+        const grabOne = async (stream, seconds) => {
+            tried.push(`${stream}@${seconds}`);
+            if (stream === 'url1') throw new Error('403 Forbidden');
+            return `${seconds}.jpg`;
+        };
+        const frames = await grabFrames([10, 20], {
+            getStream,
+            grabOne,
+            wait: async () => {},
+            log: () => {},
+        });
+        expect(frames).toEqual([
+            { file: '10.jpg', seconds: 10 },
+            { file: '20.jpg', seconds: 20 },
+        ]);
+        expect(urls).toBe(2);
+        expect(tried.filter((t) => t.startsWith('url2'))).toHaveLength(2);
+    });
+
+    it('gives up after the last retry and keeps what worked', async () => {
+        const grabOne = async (stream, seconds) => {
+            if (seconds === 20) throw new Error('403 Forbidden');
+            return `${seconds}.jpg`;
+        };
+        const log = vi.fn();
+        const frames = await grabFrames([10, 20], {
+            getStream: async () => 'url',
+            grabOne,
+            retries: 2,
+            wait: async () => {},
+            log,
+        });
+        expect(frames.map((f) => f.seconds)).toEqual([10]);
+    });
+});
+
+describe('shortError', () => {
+    it('keeps the last line of ffmpeg output, without stream URLs', () => {
+        const err = {
+            stderr: Buffer.from(
+                '[in#0] Error opening input: Server returned 403 Forbidden (access denied)\n' +
+                    'Error opening input file https://rr3.googlevideo.com/videoplayback?ip=1.2.3.4&sig=x.\n' +
+                    'Error opening input files: Server returned 403 Forbidden (access denied)\n',
+            ),
+        };
+        expect(shortError(err)).toBe(
+            'Error opening input files: Server returned 403 Forbidden (access denied)',
+        );
+        expect(shortError({ message: 'see https://a.b/c?ip=1.2.3.4 now' })).toBe(
+            'see <stream URL> now',
+        );
     });
 });

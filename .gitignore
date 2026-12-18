@@ -34,3 +34,6 @@ working-data/
 # Optional car detector for thumbnail checks (npm run setup-vision)
 scripts/vision/node_modules/
 scripts/vision/models/
+
+# Full-size race frames saved by add-broadcast / fix-thumbnails
+thumbnail-archive/

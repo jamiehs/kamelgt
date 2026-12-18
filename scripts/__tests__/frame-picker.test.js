@@ -1,6 +1,12 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { middleOutTimes, parsePickAnswer, autoPick, sheetArgs } from '../lib/frame-picker.mjs';
+import {
+    middleOutTimes,
+    parsePickAnswer,
+    autoPick,
+    sheetArgs,
+    sheetTiles,
+} from '../lib/frame-picker.mjs';
 
 const half = () => 0.5;
 
@@ -115,5 +121,21 @@ describe('sheetArgs', () => {
         const args = sheetArgs(tiles(12), '/t/sheet.jpg');
         expect(args.some((a) => a.startsWith('color=black'))).toBe(false);
         expect(args[args.indexOf('-filter_complex') + 1]).toContain('xstack=inputs=12');
+    });
+});
+
+describe('sheetTiles', () => {
+    it('numbers the tiles and notes their car counts', () => {
+        const stats = (count) => ({ count, largestShare: 0.1, largestCut: false });
+        const tiles = sheetTiles([
+            { file: 'a.jpg', cars: stats(1) },
+            { file: 'b.jpg', cars: stats(5) },
+            { file: 'c.jpg', cars: null },
+        ]);
+        expect(tiles).toEqual([
+            { file: 'a.jpg', label: '1', note: '1 car' },
+            { file: 'b.jpg', label: '2', note: '5 cars' },
+            { file: 'c.jpg', label: '3', note: '' },
+        ]);
     });
 });

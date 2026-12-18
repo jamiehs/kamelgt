@@ -127,6 +127,15 @@ export function makeContactSheet(tiles, dest) {
     execFileSync('ffmpeg', sheetArgs(tiles, dest));
 }
 
+/** Contact-sheet tiles for candidates: numbered 1-N, with car counts when known. */
+export function sheetTiles(candidates) {
+    return candidates.map((c, i) => ({
+        file: c.file,
+        label: String(i + 1),
+        note: c.cars ? `${c.cars.count} ${c.cars.count === 1 ? 'car' : 'cars'}` : '',
+    }));
+}
+
 function openInViewer(file) {
     try {
         const child = spawn('open', [file], { detached: true, stdio: 'ignore' });
@@ -145,14 +154,7 @@ function openInViewer(file) {
 export function interactiveChooser({ open = process.platform === 'darwin' } = {}) {
     return async (candidates, { title, reason, tempDir }) => {
         const sheet = path.join(tempDir, 'sheet.jpg');
-        makeContactSheet(
-            candidates.map((c, i) => ({
-                file: c.file,
-                label: String(i + 1),
-                note: c.cars ? `${c.cars.count} ${c.cars.count === 1 ? 'car' : 'cars'}` : '',
-            })),
-            sheet,
-        );
+        makeContactSheet(sheetTiles(candidates), sheet);
         console.log(`\n${title} failed: ${reason}`);
         console.log(`Sheet: ${sheet}`);
         if (open) openInViewer(sheet);

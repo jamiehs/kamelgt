@@ -27,6 +27,8 @@ import {
     thumbnailFailure,
     youTubeId,
     checkBroadcastThumbnail,
+    ARCHIVE_DIR,
+    shortError,
     safeCarStats,
 } from './lib/thumbnail.mjs';
 import { loadCarDetector, VISION_HINT } from './lib/car-detector.mjs';
@@ -140,11 +142,12 @@ async function main() {
                     tempDir: broadcastDir,
                     detector,
                     carLine,
+                    archiveRoot: ARCHIVE_DIR,
                     choose,
                     log: console.log,
                 });
             } catch (err) {
-                console.warn(`  Failed: ${err.stderr?.toString() || err.message}`);
+                console.warn(`  Failed: ${shortError(err)}`);
                 counts.unfixed++;
                 continue;
             }
