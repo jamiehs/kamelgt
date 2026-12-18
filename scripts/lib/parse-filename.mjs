@@ -38,10 +38,17 @@ function detectType(filename) {
 function getStem(filename) {
     const tokens = tokenize(filename);
     const { tokenIndex } = detectType(filename);
-    const stemTokens =
-        tokenIndex === -1
-            ? tokens
-            : [...tokens.slice(0, tokenIndex), ...tokens.slice(tokenIndex + 1)];
+    if (tokenIndex === -1) return tokens.join('_').toLowerCase();
+    const marker = tokens[tokenIndex].toLowerCase();
+    // "1q" / "Brands3q": the race of the pair is "1" / "Brands3", so only
+    // the q goes. Other markers ("Q", "q1", "R82") go entirely.
+    const isSuffixed =
+        SUFFIXED_QUAL.test(marker) && !QUAL_EXACT.has(marker) && !VERSIONED_QUAL.test(marker);
+    const stemTokens = [
+        ...tokens.slice(0, tokenIndex),
+        ...(isSuffixed ? [marker.slice(0, -1)] : []),
+        ...tokens.slice(tokenIndex + 1),
+    ];
     return stemTokens.join('_').toLowerCase();
 }
 

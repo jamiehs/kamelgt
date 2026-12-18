@@ -148,6 +148,14 @@ describe('getStem', () => {
     it('pairs Lgo Adelaide Q/R by stem', () => {
         expect(getStem('Lgo26S2_Adelaide_Q82.sto')).toBe(getStem('Lgo26S2_Adelaide_R82.sto'));
     });
+    it.each([
+        ['2026S2_Silverstone_historic_1q.sto', '2026S2_Silverstone_historic_1.sto'],
+        ['2026S4_Mosport_B_2q.sto', '2026S4_Mosport_B_2.sto'],
+        ['Brands3q.sto', 'Brands3.sto'],
+        ['RoadAtlanta23S3D2Q.sto', 'RoadAtlanta23S3D2.sto'],
+    ])('pairs a q-suffixed qual %s with its race %s', (qual, race) => {
+        expect(getStem(qual)).toBe(getStem(race));
+    });
 });
 
 describe('pairSetups', () => {

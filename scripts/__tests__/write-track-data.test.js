@@ -70,7 +70,7 @@ describe('formatEntry', () => {
     it('formats a qualifying entry with QUAL comment', () => {
         const entry = formatEntry('summit-point', 'new_Q.sto', true);
         expect(entry).toContain("file: 'summit-point/new_Q.sto'");
-        expect(entry).toContain('comment: QUAL');
+        expect(entry).toContain('comment: QUAL,\n'); // trailing comma, like hand-written entries
     });
 });
 
