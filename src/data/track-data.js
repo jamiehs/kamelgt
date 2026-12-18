@@ -1755,7 +1755,29 @@ export const SILVERSTONE_2008_HISTORICAL_GP = {
                 file: 'silverstone-2008/A90_-_22S3_-_Silverstone_H_-_Y_Gijsen_-_220719_-_R.sto',
             },
         ],
-        nissangtpzxt: [],
+        nissangtpzxt: [
+            {
+                file: 'silverstone-2008/2026S2_Silverstone_historic_1q.sto',
+                comment: QUAL,
+            },
+            {
+                file: 'silverstone-2008/2026S2_Silverstone_historic_1.sto',
+            },
+            {
+                file: 'silverstone-2008/F122_NZXT_SilverstoneH_1-5_Q.sto',
+                comment: QUAL,
+            },
+            {
+                file: 'silverstone-2008/F122_NZXT_SilverstoneH_1-5.sto',
+            },
+            {
+                file: 'silverstone-2008/Lgo26S3_Silverstone_Hist_Q52.sto',
+                comment: QUAL,
+            },
+            {
+                file: 'silverstone-2008/Lgo26S3_Silverstone_Hist_R52.sto',
+            },
+        ],
     },
 };
 export const SNETTERTON_200 = {
