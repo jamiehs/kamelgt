@@ -1975,8 +1975,30 @@ export const VIR = {
     title: 'VIR',
     alternateTitle: 'Virginia International Raceway',
     setups: {
-        audi90gto: [],
-        nissangtpzxt: [],
+        audi90gto: [
+            {
+                file: 'vir/27s1-Vir-Rain.sto',
+            },
+            {
+                file: 'vir/JdelOlmoVir22S4E.sto',
+            },
+            {
+                file: 'vir/maf_vir_24s4_q0.sto',
+                comment: QUAL
+            },
+            {
+                file: 'vir/maf_vir_24s4_r0.sto',
+            },
+        ],
+        nissangtpzxt: [
+            {
+                file: 'vir/F122_NZXT_VIR_1-1_Q.sto',
+                comment: QUAL
+            },
+            {
+                file: 'vir/F122_NZXT_VIR_1-1.sto',
+            },
+        ],
     },
 };
 export const WATKINS_GLEN_BOOT = {
