@@ -332,6 +332,23 @@ describe('cropLetterboxArgs', () => {
 });
 
 describe('scoreCandidates', () => {
+    it('ticks a bar per frame when counting cars', async () => {
+        const ticks = [];
+        const progress = {
+            bar: (label, total) => ({ tick: () => ticks.push(label), done: () => {} }),
+        };
+        const frames = [
+            { file: 'a.jpg', seconds: 1 },
+            { file: 'b.jpg', seconds: 2 },
+        ];
+        await scoreCandidates(frames, {
+            detector: { detect: async () => [] },
+            score: () => ({ hue: 90, dominant: 0.2, border: 0.1, brightness: 0.5 }),
+            progress,
+        });
+        expect(ticks).toEqual(['  Counting cars', '  Counting cars']);
+    });
+
     const RACING = { hue: 90, dominant: 0.2, border: 0.1, brightness: 0.5 };
     const frames = [
         { file: 'a.jpg', seconds: 1 },
@@ -420,6 +437,53 @@ describe('grabFrames', () => {
             log,
         });
         expect(frames.map((f) => f.seconds)).toEqual([10]);
+    });
+});
+
+describe('grabFrames progress', () => {
+    function fakeProgress() {
+        const bars = [];
+        return {
+            bars,
+            bar: (label, total) => {
+                const b = { label, total, ticks: 0, done: false };
+                bars.push(b);
+                return { tick: () => b.ticks++, done: () => (b.done = true) };
+            },
+            log: () => {},
+            step: () => ({ done: () => {} }),
+        };
+    }
+
+    it('ticks once per frame grabbed, retries included', async () => {
+        const progress = fakeProgress();
+        let calls = 0;
+        const grabOne = async (stream, seconds) => {
+            calls++;
+            if (calls === 1) throw new Error('403 Forbidden');
+            return `${seconds}.jpg`;
+        };
+        await grabFrames([10, 20, 30], {
+            getStream: async () => 'url',
+            grabOne,
+            wait: async () => {},
+            progress,
+        });
+        expect(progress.bars[0]).toMatchObject({ total: 3, ticks: 3, done: true });
+    });
+
+    it('hands the abort signal to each grab', async () => {
+        const controller = new AbortController();
+        const seen = [];
+        await grabFrames([10], {
+            getStream: async () => 'url',
+            grabOne: async (stream, seconds, signal) => {
+                seen.push(signal);
+                return 'f.jpg';
+            },
+            signal: controller.signal,
+        });
+        expect(seen).toEqual([controller.signal]);
     });
 });
 

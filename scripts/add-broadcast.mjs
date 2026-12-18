@@ -20,7 +20,8 @@ import {
     ARCHIVE_DIR,
     shortError,
 } from './lib/thumbnail.mjs';
-import { loadCarDetector, VISION_HINT } from './lib/car-detector.mjs';
+import { loadCarDetectorShowing } from './lib/car-detector.mjs';
+import { createProgress, cleanUpOnCancel } from './lib/progress.mjs';
 import { interactiveChooser, autoChooser } from './lib/frame-picker.mjs';
 import { checkYtDlpAvailable, searchYouTube } from './lib/yt-search.mjs';
 import { prompt } from './lib/prompt.mjs';
@@ -56,10 +57,12 @@ async function fixThumbnail(content, block, roundNumber, url) {
         roundNumber - 1
     ];
     const tempDir = mkdtempSync(path.join(tmpdir(), 'kamelgt-thumbs-'));
+    const controller = new AbortController();
+    const removeCancel = cleanUpOnCancel({ tempDir, controller });
+    const progress = createProgress();
     try {
         console.log('Checking the YouTube thumbnail...');
-        const detector = await loadCarDetector();
-        if (!detector) console.log(`  ${VISION_HINT}`);
+        const detector = await loadCarDetectorShowing(progress);
         const result = await checkBroadcastThumbnail(url, {
             seasonId: block.id,
             roundNumber,
@@ -71,7 +74,9 @@ async function fixThumbnail(content, block, roundNumber, url) {
             archiveRoot: ARCHIVE_DIR,
             archiveAlways: true,
             choose: process.stdin.isTTY ? interactiveChooser() : autoChooser,
-            log: console.log,
+            progress,
+            signal: controller.signal,
+            log: progress.log,
         });
         if (result.status === 'ok') {
             console.log('  It shows racing; keeping it.');
@@ -99,6 +104,7 @@ async function fixThumbnail(content, block, roundNumber, url) {
         console.warn(`  Thumbnail check failed: ${shortError(err)}`);
         return content;
     } finally {
+        removeCancel();
         rmSync(tempDir, { recursive: true, force: true });
     }
 }

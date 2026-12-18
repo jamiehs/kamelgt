@@ -33,3 +33,28 @@ export async function loadCarDetector({ visionDir = DEFAULT_VISION_DIR, log = co
         return null;
     }
 }
+
+/**
+ * loadCarDetector with a progress line: "Loading the car detector... done",
+ * "... not installed" (plus how to install it) or "... failed" (plus why).
+ */
+export async function loadCarDetectorShowing(progress, options = {}) {
+    const step = progress.step('Loading the car detector');
+    let failure = null;
+    const detector = await loadCarDetector({
+        ...options,
+        log: (message) => {
+            failure = message;
+        },
+    });
+    if (detector) {
+        step.done();
+    } else if (failure) {
+        step.done('failed');
+        progress.log(`  ${failure}`);
+    } else {
+        step.done('not installed');
+        progress.log(`  ${VISION_HINT}`);
+    }
+    return detector;
+}

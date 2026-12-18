@@ -156,7 +156,7 @@ export function interactiveChooser({ open = process.platform === 'darwin' } = {}
         const sheet = path.join(tempDir, 'sheet.jpg');
         makeContactSheet(sheetTiles(candidates), sheet);
         console.log(`\n${title} failed: ${reason}`);
-        console.log(`Sheet: ${sheet}`);
+        console.log(`Sheet: ${sheet}${open ? ' (opened in Preview)' : ''}`);
         if (open) openInViewer(sheet);
         const n = candidates.length;
         for (;;) {

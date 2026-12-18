@@ -24,6 +24,7 @@ import {
     sheetTiles,
 } from './frame-picker.mjs';
 import { addToKeepList, KEEP_PATH } from './thumbnail-keep.mjs';
+import { quietProgress } from './progress.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -310,13 +311,22 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  */
 export async function grabFrames(
     times,
-    { getStream, grabOne, retries = 2, wait = () => sleep(5000), log = () => {} },
+    {
+        getStream,
+        grabOne,
+        retries = 2,
+        wait = () => sleep(5000),
+        log = () => {},
+        progress = quietProgress,
+        signal,
+    },
 ) {
     const frames = [];
+    const bar = progress.bar('  Grabbing frames', times.length);
     let todo = times;
     for (let attempt = 0; attempt <= retries && todo.length > 0; attempt++) {
         if (attempt > 0) {
-            log(`  ${todo.length} frames failed; retrying with a fresh stream URL...`);
+            log(`  ${todo.length} frames failed; retrying with a fresh stream URL in 5 s...`);
             await wait();
         }
         const stream = await getStream();
@@ -325,7 +335,8 @@ export async function grabFrames(
         for (let i = 0; i < todo.length; i += PARALLEL_GRABS) {
             const batch = todo.slice(i, i + PARALLEL_GRABS).map(async (seconds) => {
                 try {
-                    frames.push({ file: await grabOne(stream, seconds), seconds });
+                    frames.push({ file: await grabOne(stream, seconds, signal), seconds });
+                    bar.tick();
                 } catch (err) {
                     failed.push(seconds);
                     lastError = shortError(err);
@@ -335,7 +346,9 @@ export async function grabFrames(
         }
         if (failed.length > 0) log(`  ${lastError}`);
         todo = failed.sort((x, y) => x - y);
+        if (signal?.aborted) break;
     }
+    bar.done();
     return frames.sort((x, y) => x.seconds - y.seconds);
 }
 
@@ -344,8 +357,14 @@ export async function grabFrames(
  * Title cards are dropped; with a detector, each frame gets its car stats.
  * @returns {Promise<{ file: string, seconds: number, score: object, cars: object | null }[]>}
  */
-export async function grabCandidates(videoUrl, tempDir, { detector = null, log = () => {} } = {}) {
+export async function grabCandidates(
+    videoUrl,
+    tempDir,
+    { detector = null, log = () => {}, progress = quietProgress, signal } = {},
+) {
+    const finding = progress.step('  Finding the video stream');
     const first = streamInfo(videoUrl);
+    finding.done();
     const times = middleOutTimes(startSecondsFromUrl(videoUrl), first.duration);
     log(
         `  Grabbing ${times.length} frames from ${formatTime(times[0])} to ${formatTime(times.at(-1))}...`,
@@ -359,16 +378,19 @@ export async function grabCandidates(videoUrl, tempDir, { detector = null, log =
             }
             return streamInfo(videoUrl).stream;
         },
-        grabOne: async (stream, seconds) => {
+        grabOne: async (stream, seconds, grabSignal) => {
             const file = path.join(tempDir, `frame-${seconds}.jpg`);
             await execFileAsync('ffmpeg', grabArgs(stream, seconds, file), {
                 timeout: GRAB_TIMEOUT_MS,
+                signal: grabSignal,
             });
             return file;
         },
         log,
+        progress,
+        signal,
     });
-    const candidates = await scoreCandidates(frames, { detector, log });
+    const candidates = await scoreCandidates(frames, { detector, log, progress });
     log(`  ${candidates.length} of ${times.length} frames show racing.`);
     return candidates;
 }
@@ -393,10 +415,17 @@ export async function safeCarStats(detector, file, log = () => {}) {
  */
 export async function scoreCandidates(
     frames,
-    { detector = null, score = (file) => scoreFrame(readSample(file)), log = () => {} } = {},
+    {
+        detector = null,
+        score = (file) => scoreFrame(readSample(file)),
+        log = () => {},
+        progress = quietProgress,
+    } = {},
 ) {
     const candidates = [];
+    const bar = detector ? progress.bar('  Counting cars', frames.length) : quietProgress.bar();
     for (const { file, seconds } of frames) {
+        bar.tick();
         let frameScore;
         try {
             frameScore = score(file);
@@ -412,6 +441,7 @@ export async function scoreCandidates(
         }
         candidates.push({ file, seconds, score: frameScore, cars });
     }
+    bar.done();
     return candidates;
 }
 
@@ -479,6 +509,8 @@ export async function checkBroadcastThumbnail(
         archiveRoot = null,
         archiveAlways = false,
         makeSheet = makeContactSheet,
+        progress = quietProgress,
+        signal,
         log = () => {},
     },
 ) {
@@ -510,6 +542,8 @@ export async function checkBroadcastThumbnail(
     const candidates = await grab(videoUrl, frameDir, {
         detector: carLine === 'off' ? null : detector,
         log,
+        progress,
+        signal,
     });
     if (archiveRoot && candidates.length > 0) {
         const folder = archiveFolder(archiveRoot, seasonId, roundNumber, trackKey);

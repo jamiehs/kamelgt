@@ -9,6 +9,12 @@ export function prompt(question, completions) {
         };
     }
     const rl = createInterface(options);
+    // readline swallows Ctrl-C at a prompt; pass it on, so the script's own
+    // cancel handling (or the default, exiting) runs.
+    rl.on('SIGINT', () => {
+        rl.close();
+        process.kill(process.pid, 'SIGINT');
+    });
     return new Promise((resolve) =>
         rl.question(question, (answer) => {
             rl.close();

@@ -31,7 +31,8 @@ import {
     shortError,
     safeCarStats,
 } from './lib/thumbnail.mjs';
-import { loadCarDetector, VISION_HINT } from './lib/car-detector.mjs';
+import { loadCarDetectorShowing } from './lib/car-detector.mjs';
+import { createProgress, cleanUpOnCancel } from './lib/progress.mjs';
 import { interactiveChooser, autoChooser } from './lib/frame-picker.mjs';
 import { readKeepList } from './lib/thumbnail-keep.mjs';
 
@@ -64,8 +65,8 @@ async function main() {
         console.error('yt-dlp not found on PATH. Install it with: brew install yt-dlp');
         process.exit(1);
     }
-    const detector = carLine === 'off' ? null : await loadCarDetector();
-    if (carLine !== 'off' && !detector) console.log(VISION_HINT);
+    const progress = createProgress();
+    const detector = carLine === 'off' ? null : await loadCarDetectorShowing(progress);
 
     // Every broadcast with a video, no thumbnail of its own, and not kept.
     const keep = readKeepList();
@@ -88,19 +89,27 @@ async function main() {
         console.log(`No broadcasts to check in ${seasonId}.`);
         return;
     }
-    console.log(`Checking ${targets.length} YouTube thumbnails...`);
 
     const tempDir = mkdtempSync(path.join(tmpdir(), 'kamelgt-thumbs-'));
+    const controller = new AbortController();
+    cleanUpOnCancel({ tempDir, controller });
     try {
-        // First pass: judge YouTube's thumbnails. Cheap, so do them all.
+        // First pass: judge YouTube's thumbnails, all of them.
         const bad = [];
+        const checking = progress.bar(
+            `Checking ${targets.length} YouTube thumbnails`,
+            targets.length,
+        );
         for (const t of targets) {
+            const name = `${t.seasonId} R${t.index + 1} ${t.trackKey}`;
+            checking.show(name);
             const id = youTubeId(t.url);
             const file = path.join(tempDir, `${id}.jpg`);
             try {
                 await downloadYouTubeThumb(id, file);
             } catch (err) {
-                console.warn(`  ${t.seasonId} R${t.index + 1} ${t.trackKey}: ${err.message}`);
+                progress.log(`  ${name}: ${err.message}`);
+                checking.tick();
                 continue;
             }
             const score = scoreFrame(readSample(file, true));
@@ -109,14 +118,16 @@ async function main() {
                 const cropped = path.join(tempDir, `${id}-16x9.jpg`);
                 try {
                     cropLetterbox(file, cropped);
-                    cars = await safeCarStats(detector, cropped, console.warn);
+                    cars = await safeCarStats(detector, cropped, progress.log);
                 } catch (err) {
-                    console.warn(`  Car check failed: ${err.message}`);
+                    progress.log(`  ${name}: car check failed: ${err.message}`);
                 }
             }
             const reason = thumbnailFailure(score, cars, carLine);
             if (reason) bad.push({ ...t, score, cars, reason });
+            checking.tick();
         }
+        checking.done();
         console.log(`${bad.length} fail:`);
         for (const b of bad) {
             const detail =
@@ -128,8 +139,10 @@ async function main() {
         // Second pass: grab frames for each one and pick, writing as we go.
         const choose = pick && process.stdin.isTTY ? interactiveChooser() : autoChooser;
         const counts = { fixed: 0, kept: 0, skipped: 0, unfixed: 0 };
-        for (const b of bad) {
-            console.log(`\n${b.seasonId} R${b.index + 1} ${b.trackKey}`);
+        for (const [i, b] of bad.entries()) {
+            console.log(
+                `\n[${i + 1}/${bad.length}] ${b.seasonId} R${b.index + 1} ${b.trackKey}: ${b.reason}`,
+            );
             const broadcastDir = path.join(tempDir, `${b.seasonId}-${b.index + 1}`);
             mkdirSync(broadcastDir);
             let result;
@@ -144,7 +157,9 @@ async function main() {
                     carLine,
                     archiveRoot: ARCHIVE_DIR,
                     choose,
-                    log: console.log,
+                    progress,
+                    signal: controller.signal,
+                    log: progress.log,
                 });
             } catch (err) {
                 console.warn(`  Failed: ${shortError(err)}`);
