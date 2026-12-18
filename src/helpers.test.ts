@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { getCurrentWeekData, getSeasonTag, isEasternDST } from './helpers';
+import { getCurrentWeekData, getSeasonTag, isEasternDST, localDateFromString } from './helpers';
 
 // A minimal two-week season for clarity:
 // Week 1: Road Atlanta  — 2026-03-17 → ends 2026-03-22 (weekStart + 5 days)
@@ -131,4 +131,24 @@ describe('getSeasonTag', () => {
             expect(getSeasonTag(new Date(date))).toBe(expected);
         });
     });
+});
+
+describe('localDateFromString', () => {
+    const originalTZ = process.env.TZ;
+    afterEach(() => {
+        process.env.TZ = originalTZ;
+    });
+
+    // The dates in broadcasts.ts are calendar days, not moments in time, so
+    // they must read the same in every time zone. West of UTC, midnight UTC
+    // is still the previous evening locally: 26S4 showed as "Sep 14".
+    it.each(['America/Los_Angeles', 'America/New_York', 'UTC', 'Asia/Tokyo', 'Pacific/Auckland'])(
+        'shows 2026-09-15 as the 15th in %s',
+        (tz) => {
+            process.env.TZ = tz;
+            const shown = localDateFromString('2026-09-15');
+            expect(shown).toMatch(/\b15\b/);
+            expect(shown).not.toMatch(/\b14\b|\b16\b/);
+        },
+    );
 });

@@ -132,7 +132,9 @@ const localDateFromString = (dateString: string): string => {
     const day = parseInt(dateStringParts[2], 10);
 
     const event: Date = new Date(Date.UTC(year, month - 1, day, 0, 0, 0));
-    const options: object = { year: 'numeric', month: 'short', day: 'numeric' };
+    // Format in UTC too: the date is a calendar day, and in local time
+    // midnight UTC is the previous evening anywhere west of UTC.
+    const options: object = { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' };
 
     return event.toLocaleDateString(undefined, options);
 };
