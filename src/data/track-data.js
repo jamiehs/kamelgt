@@ -208,6 +208,7 @@ export const BATHURST = {
         nissangtpzxt: [
             {
                 file: 'bathurst/2026S2_Bathurst_1q.sto',
+                comment: QUAL,
             },
             {
                 file: 'bathurst/F122_NZXT_Bathurst_1-5_Q.sto',
@@ -681,6 +682,7 @@ export const LAGUNA_SECA = {
             },
             {
                 file: 'laguna-seca/2026S2_Laguna_Dry_2q.sto',
+                comment: QUAL,
             },
             {
                 file: 'laguna-seca/Lgo26S2_Laguna_Seca_Q04.sto',

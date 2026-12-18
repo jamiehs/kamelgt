@@ -1,11 +1,13 @@
-const QUAL_EXACT = new Set(['q', 'qualy', 'quali', 'qualifying']);
+const QUAL_EXACT = new Set(['q', 'qual', 'qualy', 'quali', 'qualifying']);
 const RACE_EXACT = new Set(['r', 'race']);
 const VERSIONED_QUAL = /^q\d+[a-z]*$/i;
 const VERSIONED_RACE = /^r\d+[a-z]*$/i;
+// A version number with a q stuck on the end: Cain's "_2q", jav25's "Brands3q".
+const SUFFIXED_QUAL = /\dq$/i;
 
 function classifyToken(token) {
     const t = token.toLowerCase();
-    if (QUAL_EXACT.has(t) || VERSIONED_QUAL.test(t)) return 'qual';
+    if (QUAL_EXACT.has(t) || VERSIONED_QUAL.test(t) || SUFFIXED_QUAL.test(t)) return 'qual';
     if (RACE_EXACT.has(t) || VERSIONED_RACE.test(t)) return 'race';
     return null;
 }

@@ -113,6 +113,25 @@ describe('detectType', () => {
     });
 });
 
+describe('detectType: other ways people mark qual setups', () => {
+    it.each([
+        '2026S2_Silverstone_historic_1q.sto', // Cain: version + q
+        '2026S4_Mosport_B_2q.sto',
+        '2026S4_Mosport_A_qual.sto',
+        'Lgo21S4_Mosport__5_gears_qual.sto',
+        'Brands3q.sto', // jav25
+        'RoadAtlanta23S3D2Q.sto',
+        'The-Bend_1-1Q.sto',
+    ])('%s is a qual setup', (filename) => {
+        expect(detectType(filename).type).toBe('qual');
+    });
+
+    it('still reads the race setup of the pair as a race', () => {
+        expect(detectType('2026S2_Silverstone_historic_1.sto').type).toBe('race');
+        expect(detectType('Brands3.sto').type).toBe('race');
+    });
+});
+
 describe('getStem', () => {
     it('produces identical stems for a Q/R pair with exact tokens', () => {
         expect(getStem('A90_Fuji_Y_Gijsen_Q.sto')).toBe(getStem('A90_Fuji_Y_Gijsen_R.sto'));
