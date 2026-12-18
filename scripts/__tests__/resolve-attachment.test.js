@@ -37,6 +37,7 @@ describe('Road Atlanta vs EchoPark (Atlanta) Road', () => {
         ['Lgo26S2_Road_Atlanta_Q81.sto', 'ROAD_ATLANTA'],
         ['2026S2_RAtlanta_4.5.sto', 'ROAD_ATLANTA'],
         ['ratlanta.sto', 'ROAD_ATLANTA'],
+        ['DWC_26S2_RAtl_R1b.sto', 'ROAD_ATLANTA'],
         ['RoadAtlanta23S3D2.sto', 'ROAD_ATLANTA'],
         ['atlanta-roval.sto', 'ATLANTA_2008_ROAD'],
         ['EchoPark_R1.sto', 'ATLANTA_2008_ROAD'],

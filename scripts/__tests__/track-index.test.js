@@ -119,6 +119,9 @@ describe('exact compact names', () => {
         ['atlantaroval', 'ATLANTA_2008_ROAD'],
         ['echopark', 'ATLANTA_2008_ROAD'],
         ['roadam', 'ROAD_AMERICA'],
+        ['ramerica', 'ROAD_AMERICA'],
+        ['ratl', 'ROAD_ATLANTA'],
+        ['wg', 'WATKINS_GLEN_BOOT'],
     ])('resolves %s to %s', (query, exportName) => {
         expect(index.resolveAll(query).map((h) => h.exportName)).toEqual([exportName]);
     });

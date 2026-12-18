@@ -34,14 +34,14 @@ The rules live in `scripts/lib/resolve-attachment.mjs`. Filenames are typed by t
 
 1. **Filename** — the name is split into tokens (`maf_donington_26s2_r2.sto` → `maf`, `donington`, `26s2`, `r2`). Qual/race markers, car words (`audi`, `ngtp`, `nzxt`…) and layout or filler words (`national`, `full`, `classic`, `tire`…) are never treated as track names.
    - Neighbouring tokens are also tried joined, as exact names only: `Road_Atlanta` → "roadatlanta", `atlanta-roval` → "atlantaroval".
-   - A token **names** a track when it exactly matches a title, alias, folder or whole word (`RAtlanta`, `WG`, `MIA`). If exactly one track is named, that's the answer.
+   - A token **names** a track when it exactly matches a title, alias, abbreviation, folder or whole word (`RAtlanta`, `WG`, `MIA`). If exactly one track is named, that's the answer.
    - **If two tracks are named, neither is taken.** Racers often build a setup from last week's track and append the new track's name (`Lgo26S3_WG_Classic_Boot_Q41_Turned_BW_Daytona_Q.sto`), so the first name is often the wrong one.
    - If nothing is named exactly, the first token with a single fuzzy match wins (e.g. `Portlmao` → Algarve).
 2. **Message text** — used when the filename named nothing. When the filename named two tracks, the message only decides if it mentions exactly one of them ("Donington set with spa gears" mentions both, so it doesn't).
 3. **Season schedule** — if still undecided, the track scheduled this week or next (from `season-setups.ts`) wins, if exactly one candidate is on it. This is what settles retitled setups during the race week.
 4. **Interactive** — if still unresolved, the script prints the filename and message excerpt and prompts you to type a track name. Tab completion is available over all known folder names. Press Enter to skip the file. Skipped silently in single-track mode.
 
-To teach it a new nickname or abbreviation, add it to the track's `aliases` in `track-data.js` (see `src/data/track-nicknames.txt`).
+To teach it a filename abbreviation (`RAtlanta`, `WG`), add it to the track's `abbreviations` array in `track-data.js`. Only the setup scripts read `abbreviations`; `aliases` are search helpers for the Broadcasts section (the scripts read those too). Don't add a bare "Atlanta": it's ambiguous between Road Atlanta and EchoPark. See `src/data/track-nicknames.txt` for real-world nicknames.
 
 ### Author deduplication
 

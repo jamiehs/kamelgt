@@ -16,7 +16,11 @@ interface SingleBroadcast {
 interface TrackEntry {
     title: string;
     alternateTitle?: string;
+    // Search helpers for the Broadcasts section (also read by the setup scripts).
     aliases?: string[];
+    // Abbreviations racers type in setup filenames (RAtlanta, WG). Read only
+    // by the setup scripts, never by the site's search.
+    abbreviations?: string[];
     setups?: {
         audi90gto: CarSetup[];
         nissangtpzxt: CarSetup[];

@@ -72,7 +72,13 @@ async function buildTrackIndex() {
                 value.alternateTitle,
                 value.aliases,
             ),
-            compactNames: [folderName, value.title, value.alternateTitle, ...(value.aliases ?? [])]
+            compactNames: [
+                folderName,
+                value.title,
+                value.alternateTitle,
+                ...(value.aliases ?? []),
+                ...(value.abbreviations ?? []),
+            ]
                 .filter(Boolean)
                 .map(compact),
         });
