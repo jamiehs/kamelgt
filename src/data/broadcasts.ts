@@ -439,6 +439,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.PHILLIP_ISLAND,
                 url: 'https://youtu.be/7wapLOlotvw',
+                thumb: '/custom-thumbs/19s2-r2-phillip-island.jpg',
             },
             {
                 ...tracks.COTA,
