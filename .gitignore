@@ -27,3 +27,6 @@ yarn-error.log*
 .env
 docs/superpowers/
 *.sto.meta.json
+
+# local data and tools from setup-maintenance sessions
+working-data/
