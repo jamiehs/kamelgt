@@ -1741,14 +1741,7 @@ export const SILVERSTONE_2008_HISTORICAL_GP = {
                 file: 'silverstone-2008/A90_-_22S3_-_Silverstone_H_-_Y_Gijsen_-_220719_-_R.sto',
             },
         ],
-        nissangtpzxt: [
-            {
-                file: 'silverstone-2008/F122_NGTP_SilverstoneH_1-4_Q.sto',
-            },
-            {
-                file: 'silverstone-2008/F122_NGTP_SilverstoneH_1-4B.sto',
-            },
-        ],
+        nissangtpzxt: [],
     },
 };
 export const SNETTERTON_200 = {
