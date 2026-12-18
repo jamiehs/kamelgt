@@ -100,6 +100,17 @@ describe('insertEntries', () => {
         ]);
         expect(result).toContain('nissan_R.sto');
     });
+    it('formats entries inserted into an empty one-line array', () => {
+        const content = `export const VIR = {\n    setups: {\n        audi90gto: [],\n        nissangtpzxt: [],\n    },\n};\n`;
+        const result = insertEntries(content, 'VIR', 'audi90gto', [
+            formatEntry('vir', 'new_R.sto', false),
+        ]);
+        expect(result).toBe(
+            `export const VIR = {\n    setups: {\n        audi90gto: [\n` +
+                formatEntry('vir', 'new_R.sto', false) +
+                `        ],\n        nissangtpzxt: [],\n    },\n};\n`,
+        );
+    });
     it('does not modify the other export', () => {
         const result = insertEntries(SAMPLE, 'SUMMIT_POINT', 'audi90gto', [
             formatEntry('summit-point', 'new_R.sto', false),
