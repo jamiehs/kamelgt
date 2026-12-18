@@ -2,6 +2,8 @@
 
 Two scripts manage car setups: `fetch-setups` downloads files from Discord and `sync-setups` registers them in `track-data.js`. In normal use, `fetch-setups` chains into `sync-setups` automatically — you rarely need to run them separately.
 
+`add-broadcast` and `fix-thumbnails` look after the Broadcasts section.
+
 ## fetch-setups
 
 The normal weekly workflow — run this on Tuesday after race day (or whenever you want to pick up what the community posted):
@@ -162,3 +164,70 @@ search support, not the official Data API.
   of the actual video — pre-show length varies stream to stream. Treat it
   as a starting point; edit the `t=` value in `broadcasts.ts` by hand if
   the timestamp is off.
+- **Thumbnail:** after writing the URL, the script checks YouTube's
+  thumbnail for the new broadcast, as `fix-thumbnails` does (below). If it
+  fails, you'll get a contact sheet of frames to pick from.
+
+---
+
+## fix-thumbnails
+
+The Broadcasts section shows YouTube's own thumbnail for each broadcast.
+Some are a GSRC title card instead of racing (the red 26S4 "starting grid"
+cards). This script finds those and replaces them with a frame from the race:
+
+```bash
+npm run fix-thumbnails                    # every season, automatic picks
+npm run fix-thumbnails -- --season 26S4   # one season
+npm run fix-thumbnails -- --dry-run       # list the failures, change nothing
+npm run fix-thumbnails -- --pick          # choose each one yourself
+```
+
+**Requires:** `ffmpeg` and `yt-dlp` on your `PATH` (`brew install ffmpeg yt-dlp`).
+
+### The optional car check
+
+The title-card check is plain colour arithmetic. To also catch thumbnails
+showing no cars (commentator webcams, empty track, white grid cards), install
+the optional car detector once:
+
+```bash
+npm run setup-vision
+```
+
+It installs [transformers.js](https://huggingface.co/docs/transformers.js)
+into `scripts/vision/` (about 480 MB, git-ignored, never installed by CI) and
+downloads a 42 MB object-detection model on first use. Without it, both
+scripts print one line saying the car check was skipped and carry on.
+
+`--cars` chooses how strict it is:
+
+| Flag | Fails |
+|---|---|
+| `--cars empty` (default) | no cars at all |
+| `--cars lonely` | one car or none |
+| `--cars off` | title cards only |
+
+### Picking a replacement
+
+For each failure, the script grabs 12 frames spread at random over the middle
+half of the race (from 15 minutes after the URL's `?t=` to the end of the
+video), drops any title cards, and, with `--pick` (and always in
+`add-broadcast`), opens a numbered contact sheet and asks:
+
+```
+Pick 1-12, d = keep YouTube's, a = auto, s = skip:
+```
+
+- **1-12:** save that frame to `public/custom-thumbs/` and add `thumb:` to
+  the broadcast in `src/data/broadcasts.ts`.
+- **d:** keep YouTube's thumbnail. The video is added to
+  `scripts/data/thumbnail-keep.json`, so later runs leave it alone.
+- **a:** the automatic pick: the frame with the most cars (counts above 12
+  treated as equal, earliest wins), or, without the detector, the middle one.
+- **s:** do nothing; the next run asks again.
+
+Without `--pick`, or with no terminal to ask in, every failure gets the
+automatic pick. Review with
+`git diff src/data/broadcasts.ts scripts/data/thumbnail-keep.json` and look
+at the new images before committing.

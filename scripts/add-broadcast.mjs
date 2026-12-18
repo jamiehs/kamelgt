@@ -15,6 +15,8 @@ import {
     insertThumb,
 } from './lib/broadcast-data.mjs';
 import { checkFfmpegAvailable, checkBroadcastThumbnail } from './lib/thumbnail.mjs';
+import { loadCarDetector, VISION_HINT } from './lib/car-detector.mjs';
+import { interactiveChooser, autoChooser } from './lib/frame-picker.mjs';
 import { checkYtDlpAvailable, searchYouTube } from './lib/yt-search.mjs';
 import { prompt } from './lib/prompt.mjs';
 
@@ -34,8 +36,9 @@ function formatDuration(seconds) {
     return `${m}m${String(s).padStart(2, '0')}s`;
 }
 
-// If YouTube's thumbnail for the new broadcast is a title card, saves a frame
-// from the race instead and adds `thumb:`. Never fails the run: the URL is
+// If YouTube's thumbnail for the new broadcast is a title card (or, with the
+// optional detector, shows no cars), offers frames from the race on a contact
+// sheet and adds `thumb:` for the one picked. Never fails the run: the URL is
 // already written.
 async function fixThumbnail(content, block, roundNumber, url) {
     if (!checkFfmpegAvailable()) {
@@ -50,12 +53,17 @@ async function fixThumbnail(content, block, roundNumber, url) {
     const tempDir = mkdtempSync(path.join(tmpdir(), 'kamelgt-thumbs-'));
     try {
         console.log('Checking the YouTube thumbnail...');
+        const detector = await loadCarDetector();
+        if (!detector) console.log(`  ${VISION_HINT}`);
         const result = await checkBroadcastThumbnail(url, {
             seasonId: block.id,
             roundNumber,
             trackKey: entry.trackKey,
             publicDir: PUBLIC_DIR,
             tempDir,
+            detector,
+            carLine: 'empty',
+            choose: process.stdin.isTTY ? interactiveChooser() : autoChooser,
             log: console.log,
         });
         if (result.status === 'ok') {
@@ -64,6 +72,16 @@ async function fixThumbnail(content, block, roundNumber, url) {
         }
         if (result.status === 'unfixed') {
             console.warn("  No racing frame found; keeping YouTube's.");
+            return content;
+        }
+        if (result.status === 'kept') {
+            console.log(
+                "  Keeping YouTube's, as asked (noted in scripts/data/thumbnail-keep.json).",
+            );
+            return content;
+        }
+        if (result.status === 'skipped') {
+            console.log('  Skipped. Run npm run fix-thumbnails -- --pick to choose later.');
             return content;
         }
         const updated = insertThumb(content, entry, result.thumb);
