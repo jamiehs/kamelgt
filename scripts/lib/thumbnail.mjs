@@ -175,9 +175,17 @@ export function readSample(file, letterboxed = false) {
     );
 }
 
-/** Saves the 16:9 picture from inside YouTube's letterboxed hq1-hq3 frame. */
+/**
+ * ffmpeg arguments to save the 16:9 picture from inside YouTube's letterboxed
+ * hq1-hq3 frame. High quality: at ffmpeg's default JPEG quality, the detector
+ * missed borderline cars it found in the experiment's frames.
+ */
+export function cropLetterboxArgs(src, dest) {
+    return ['-loglevel', 'error', '-y', '-i', src, '-vf', 'crop=iw:iw*9/16', '-q:v', '2', dest];
+}
+
 export function cropLetterbox(src, dest) {
-    execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', src, '-vf', 'crop=iw:iw*9/16', dest]);
+    execFileSync('ffmpeg', cropLetterboxArgs(src, dest));
 }
 
 /** Downloads YouTube's own hq3 frame for a video. */

@@ -7,6 +7,7 @@ import {
     scoreFrame,
     isTitleCard,
     thumbnailFailure,
+    cropLetterboxArgs,
     checkBroadcastThumbnail,
     startSecondsFromUrl,
     thumbFileName,
@@ -240,5 +241,15 @@ describe('checkBroadcastThumbnail', () => {
         expect(result).toMatchObject({ status: 'skipped', reason: 'no-cars' });
         expect(result.cars.count).toBe(0);
         expect(grab).toHaveBeenCalled();
+    });
+});
+
+describe('cropLetterboxArgs', () => {
+    it('saves the crop at high JPEG quality, as the detector was measured on', () => {
+        // At ffmpeg's default quality, borderline cars stopped being detected.
+        const args = cropLetterboxArgs('in.jpg', 'out.jpg');
+        expect(args[args.indexOf('-q:v') + 1]).toBe('2');
+        expect(args).toContain('crop=iw:iw*9/16');
+        expect(args.at(-1)).toBe('out.jpg');
     });
 });
