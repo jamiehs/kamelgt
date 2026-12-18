@@ -92,7 +92,7 @@ The script pairs files by stem (same filename with the Q/R token removed). If st
 
 ### Setup budget
 
-Each car/track combo is soft-capped at 4 race setups. Qualifying setups don't count toward the budget. When adding new setups would exceed the cap, the script flags the oldest race setups for removal and offers three options: skip pruning, accept suggestions, or review interactively. When a race setup is removed, its paired qualifying setup is also removed automatically.
+Each car/track combo is soft-capped at 4 race setups. Qualifying setups don't count toward the budget. When adding new setups would exceed the cap, the script flags the oldest race setups for removal and offers three options: skip pruning, accept suggestions, or review interactively. When a race setup is removed, its paired qualifying setup is also removed automatically. Pruned files are deleted from disk, unless another track still lists them: Road America 500 shares the `road-america/` folder with Road America.
 
 Existing and new race setups are ranked together by season: the season in the filename (`26S4`) when there is one, otherwise the season the file was uploaded to Discord in (from its `.meta.json` sidecar). Within a season, the newer upload wins; files with neither signal rank last. Before Dec 2026, any filename season outranked every upload date, so a setup posted last month without a season in its name lost to one labelled 23S1.
 

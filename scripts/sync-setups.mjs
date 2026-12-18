@@ -11,6 +11,7 @@ import {
     formatEntry,
     insertEntries,
     removeEntry,
+    isReferenced,
     appendNewExport,
     addSetupsToExport,
     hasSetupsBlock,
@@ -42,7 +43,9 @@ function printPreview(car, track, pairs, existing, flaggedExisting, flaggedNewRa
     for (const pair of pairs) {
         const raceFlagged = pair.race && flaggedNewRaces.has(pair.race);
         const label = raceFlagged ? 'ADD?  ' : 'ADD:  ';
-        const dropTag = raceFlagged ? ' [older than existing keepers — dropped if pruning applied]' : '';
+        const dropTag = raceFlagged
+            ? ' [older than existing keepers — dropped if pruning applied]'
+            : '';
         if (pair.qual) {
             const flag = pair.ambiguous ? ' [AMBIGUOUS — defaulting to qual]' : ' [QUAL]';
             console.log(`  ${label}${pair.qual}${flag}${dropTag}`);
@@ -316,17 +319,24 @@ for (const [key, rawSetups] of groups) {
     // a last-season Summit Point setup to make room for one from 2021).
     const existingRaceCandidates = existingRace.map((e) => {
         const filename = filenameFromPath(e.file);
-        const meta = readMeta(path.join(PROJECT_ROOT, 'public/setups', car, resolvedTrack, filename));
+        const meta = readMeta(
+            path.join(PROJECT_ROOT, 'public/setups', car, resolvedTrack, filename),
+        );
         return { key: `existing:${filename}`, filename, timestamp: meta?.timestamp ?? null };
     });
     const newRaceCandidates = pairs
         .filter((p) => p.race)
         .map((p) => {
-            const meta = readMeta(path.join(PROJECT_ROOT, 'public/setups', car, resolvedTrack, p.race));
+            const meta = readMeta(
+                path.join(PROJECT_ROOT, 'public/setups', car, resolvedTrack, p.race),
+            );
             return { key: `new:${p.race}`, filename: p.race, timestamp: meta?.timestamp ?? null };
         });
 
-    const { dropKeys } = selectKeepers([...existingRaceCandidates, ...newRaceCandidates], MAX_SETUPS);
+    const { dropKeys } = selectKeepers(
+        [...existingRaceCandidates, ...newRaceCandidates],
+        MAX_SETUPS,
+    );
     const flaggedExisting = new Set(
         existingRaceCandidates.filter((c) => dropKeys.has(c.key)).map((c) => c.filename),
     );
@@ -372,18 +382,17 @@ for (const [key, rawSetups] of groups) {
         continue;
     }
 
-    // Full disk paths (.sto) queued for deletion — their .meta.json sidecar
-    // (if any) is deleted alongside. Nothing pruned from the UI stays on
-    // disk: there's no point keeping a setup around that track-data.js will
-    // never reference.
-    const filesToDelete = [];
+    // Setup files (.sto) queued for deletion — their .meta.json sidecar
+    // (if any) is deleted alongside, unless another export still lists it.
+    const filesToDelete = []; // paths relative to public/setups/<car>
+    const scope = { exportName: resolvedExport, car };
 
     const incomingHasQual = approvedPairs.some((p) => p.qual);
     for (const filename of decision.existing) {
         const filePath = existing.find((e) => e.file.endsWith('/' + filename))?.file;
         if (filePath) {
-            currentContent = removeEntry(currentContent, filePath);
-            filesToDelete.push(path.join(PROJECT_ROOT, 'public/setups', car, filePath));
+            currentContent = removeEntry(currentContent, filePath, scope);
+            filesToDelete.push(filePath);
         }
         if (!incomingHasQual) continue;
         const raceStem = getStem(filename);
@@ -394,20 +403,27 @@ for (const [key, rawSetups] of groups) {
             return getStem(f) === raceStem || (raceLooseKey && looseKey(f) === raceLooseKey);
         });
         if (pairedQual) {
-            currentContent = removeEntry(currentContent, pairedQual.file);
-            filesToDelete.push(path.join(PROJECT_ROOT, 'public/setups', car, pairedQual.file));
+            currentContent = removeEntry(currentContent, pairedQual.file, scope);
+            filesToDelete.push(pairedQual.file);
         }
     }
 
     for (const pair of pairs) {
         if (!pair.race || !droppedNewRaces.has(pair.race)) continue;
-        filesToDelete.push(path.join(PROJECT_ROOT, 'public/setups', car, resolvedTrack, pair.race));
+        filesToDelete.push(`${resolvedTrack}/${pair.race}`);
         if (pair.qual) {
-            filesToDelete.push(path.join(PROJECT_ROOT, 'public/setups', car, resolvedTrack, pair.qual));
+            filesToDelete.push(`${resolvedTrack}/${pair.qual}`);
         }
     }
 
-    for (const filePath of filesToDelete) {
+    for (const relPath of filesToDelete) {
+        // Another export (ROAD_AMERICA_500 shares road-america/) may still
+        // list the file: drop the entry here, but keep the file.
+        if (isReferenced(currentContent, car, relPath)) {
+            console.log(`  ↪  Kept ${relPath} on disk: another track still uses it`);
+            continue;
+        }
+        const filePath = path.join(PROJECT_ROOT, 'public/setups', car, relPath);
         try {
             unlinkSync(filePath);
             console.log(`  🗑  Deleted ${path.relative(PROJECT_ROOT, filePath)}`);

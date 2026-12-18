@@ -7,6 +7,7 @@ import {
     removeEntry,
     appendNewExport,
     addSetupsToExport,
+    isReferenced,
 } from '../lib/write-track-data.mjs';
 
 const SAMPLE = `const QUAL = "Qualifying setup";
@@ -134,6 +135,85 @@ describe('removeEntry', () => {
     it('returns content unchanged when file path not found', () => {
         const result = removeEntry(SAMPLE, 'summit-point/nonexistent.sto');
         expect(result).toBe(SAMPLE);
+    });
+});
+
+// Two exports sharing a file, as ROAD_AMERICA and ROAD_AMERICA_500 do, plus
+// a same-named path under the other car.
+const SHARED = `export const ROAD_AMERICA = {
+    title: 'Road America',
+    setups: {
+        audi90gto: [
+            {
+                file: 'road-america/shared_R.sto',
+            },
+        ],
+        nissangtpzxt: [
+            {
+                file: 'road-america/nissan_only.sto',
+            },
+        ],
+    },
+};
+
+export const ROAD_AMERICA_500 = {
+    title: 'Road America 500',
+    setups: {
+        audi90gto: [
+            {
+                file: 'road-america/shared_R.sto',
+            },
+        ],
+        nissangtpzxt: [],
+    },
+};
+`;
+
+describe('removeEntry scoped to an export and car', () => {
+    it('removes the entry from the named export only', () => {
+        const result = removeEntry(SHARED, 'road-america/shared_R.sto', {
+            exportName: 'ROAD_AMERICA_500',
+            car: 'audi90gto',
+        });
+        const ra = result.slice(0, result.indexOf('ROAD_AMERICA_500'));
+        const ra500 = result.slice(result.indexOf('ROAD_AMERICA_500'));
+        expect(ra).toContain('road-america/shared_R.sto');
+        expect(ra500).not.toContain('road-america/shared_R.sto');
+    });
+
+    it('leaves content unchanged when the path is not in that car array', () => {
+        const result = removeEntry(SHARED, 'road-america/nissan_only.sto', {
+            exportName: 'ROAD_AMERICA',
+            car: 'audi90gto',
+        });
+        expect(result).toBe(SHARED);
+    });
+});
+
+describe('isReferenced', () => {
+    it('finds a path still used by another export', () => {
+        const afterPrune = removeEntry(SHARED, 'road-america/shared_R.sto', {
+            exportName: 'ROAD_AMERICA',
+            car: 'audi90gto',
+        });
+        expect(isReferenced(afterPrune, 'audi90gto', 'road-america/shared_R.sto')).toBe(true);
+    });
+
+    it('is false once no export uses the path', () => {
+        let c = removeEntry(SHARED, 'road-america/shared_R.sto', {
+            exportName: 'ROAD_AMERICA',
+            car: 'audi90gto',
+        });
+        c = removeEntry(c, 'road-america/shared_R.sto', {
+            exportName: 'ROAD_AMERICA_500',
+            car: 'audi90gto',
+        });
+        expect(isReferenced(c, 'audi90gto', 'road-america/shared_R.sto')).toBe(false);
+    });
+
+    it("ignores the other car's array", () => {
+        expect(isReferenced(SHARED, 'audi90gto', 'road-america/nissan_only.sto')).toBe(false);
+        expect(isReferenced(SHARED, 'nissangtpzxt', 'road-america/nissan_only.sto')).toBe(true);
     });
 });
 

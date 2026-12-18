@@ -67,9 +67,25 @@ function insertEntries(content, exportName, carName, entries) {
 }
 
 // Removes the entry block containing filePath (e.g. "summit-point/foo.sto").
-function removeEntry(content, filePath) {
-    let refIdx = content.indexOf(`'${filePath}'`);
-    if (refIdx === -1) refIdx = content.indexOf(`"${filePath}"`);
+// scope: { exportName, car } limits the search to that export's car array.
+// Without it, the first match anywhere in the file is removed, which is
+// wrong when two exports list the same file (ROAD_AMERICA and
+// ROAD_AMERICA_500).
+function removeEntry(content, filePath, scope = null) {
+    let from = 0;
+    let to = content.length;
+    if (scope) {
+        const bounds = findCarArrayBounds(content, scope.exportName, scope.car);
+        if (!bounds) return content;
+        from = bounds.start;
+        to = bounds.end;
+    }
+    const find = (q) => {
+        const i = content.indexOf(`${q}${filePath}${q}`, from);
+        return i !== -1 && i < to ? i : -1;
+    };
+    let refIdx = find("'");
+    if (refIdx === -1) refIdx = find('"');
     if (refIdx === -1) return content;
 
     let openBrace = refIdx;
@@ -87,6 +103,20 @@ function removeEntry(content, filePath) {
     while (start > 0 && content[start - 1] !== '\n') start--;
 
     return content.slice(0, start) + content.slice(end);
+}
+
+// Whether any export's array for this car still lists filePath. Checked
+// before deleting a pruned file from disk, since exports can share files.
+function isReferenced(content, car, filePath) {
+    const exportRe = /^export const (\w+) = \{/gm;
+    let m;
+    while ((m = exportRe.exec(content))) {
+        const bounds = findCarArrayBounds(content, m[1], car);
+        if (!bounds) continue;
+        const arr = content.slice(bounds.start, bounds.end + 1);
+        if (arr.includes(`'${filePath}'`) || arr.includes(`"${filePath}"`)) return true;
+    }
+    return false;
 }
 
 // Appends a new full export block for a previously unknown track.
@@ -164,6 +194,7 @@ export {
     formatEntry,
     insertEntries,
     removeEntry,
+    isReferenced,
     appendNewExport,
     addSetupsToExport,
     hasSetupsBlock,
