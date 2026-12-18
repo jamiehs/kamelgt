@@ -66,6 +66,7 @@ export const ARAGON_MOTORCYCLE_GP = {
 export const ALGARVE = {
     title: 'Algarve International Circuit - Grand Prix',
     alternateTitle: 'Portimão Circuit - Grand Prix',
+    abbreviations: ['Portlmao'],
     setups: {
         audi90gto: [
             {
@@ -358,6 +359,7 @@ export const COTA = {
 };
 export const DAYTONA = {
     title: 'Daytona',
+    abbreviations: ['Nightona'],
     setups: {
         audi90gto: [
             {
@@ -728,6 +730,7 @@ export const LE_MANS_HISTORIC = {
 };
 export const LIME_ROCK = {
     title: 'Lime Rock Park - GP',
+    abbreviations: ['LRP'],
     setups: {
         audi90gto: [
             {
@@ -768,6 +771,7 @@ export const LIME_ROCK_WEST_BEND = {
 };
 export const LONG_BEACH = {
     title: 'Long Beach',
+    abbreviations: ['LB'],
     setups: {
         audi90gto: [
             {
@@ -1024,6 +1028,7 @@ export const MONZA_COMBINED_WITHOUT_FIRST_CHICANE = {
 export const MOSPORT = {
     title: 'Canadian Tire Motorsport Park',
     alternateTitle: "CTMP 'Mosport'",
+    abbreviations: ['Mosporteh'],
     setups: {
         audi90gto: [
             {
@@ -1154,6 +1159,7 @@ export const NURBURGRING_COMBINED_GESAMTSTRECKE_VLN = {
 };
 export const NURBURGRING_GP = {
     title: 'Nürburgring GP',
+    abbreviations: ['NurbGP', 'NurburgGP'],
     setups: {
         audi90gto: [
             {
@@ -1254,6 +1260,7 @@ export const ORAN_PARK = {
 export const OSCHERSLEBEN = {
     title: 'Oschersleben',
     aliases: ['Motorsport Arena Oschersleben'],
+    abbreviations: ['Oscher'],
     setups: {
         audi90gto: [
             {
@@ -1325,6 +1332,7 @@ export const OULTON_PARK_INTL_WOUT_HISLOP = {
 };
 export const OULTON_PARK_INTL_NO_CHICANES = {
     title: 'Oulton Park - Intl w/no Chicanes',
+    abbreviations: ['OultonLongNC'],
     setups: {
         audi90gto: [
             {
@@ -1355,6 +1363,7 @@ export const OULTON_PARK_INTL_NO_CHICANES = {
 };
 export const PHILLIP_ISLAND = {
     title: 'Phillip Island',
+    abbreviations: ['PI'],
     setups: {
         audi90gto: [
             {
@@ -1406,6 +1415,7 @@ export const PHILLIP_ISLAND = {
 };
 export const POCONO_RACEWAY_2009_INTERNATIONAL = {
     title: 'Pocono Raceway - 2009 - International',
+    abbreviations: ['PoconoRoadL'],
 };
 export const PORTLAND = {
     title: 'Portland International Raceway',
@@ -1500,11 +1510,12 @@ export const QUALCOMM_CIRCUIT = {
 export const RED_BULL_RING = {
     title: 'Red Bull Ring',
     aliases: ['Spielberg', 'A1-Ring', 'Österreichring'],
+    abbreviations: ['RBR', 'RBRing', 'A1Ring'],
 };
 export const ROAD_AMERICA = {
     title: 'Road America',
     aliases: ['Elkhart Lake'],
-    abbreviations: ['RoadAm', 'Ramerica'],
+    abbreviations: ['RoadAm', 'Ramerica', 'RAm'],
     setups: {
         audi90gto: [
             {
@@ -1550,6 +1561,7 @@ export const ROAD_AMERICA = {
 };
 export const ROAD_AMERICA_500 = {
     title: 'Road America 500',
+    abbreviations: ['RA500'],
     setups: {
         audi90gto: [
             {
@@ -1572,7 +1584,7 @@ export const ROAD_AMERICA_500 = {
 export const ROAD_ATLANTA = {
     title: 'Road Atlanta',
     aliases: ['Michelin Raceway'],
-    abbreviations: ['RAtlanta', 'RAtl'],
+    abbreviations: ['RAtlanta', 'RAtl', 'Road Atl'],
     setups: {
         audi90gto: [
             {
@@ -1778,6 +1790,7 @@ export const SNETTERTON_200 = {
     }};
 export const ST_PETERSBURG = {
     title: 'St. Petersburg - Grand Prix',
+    abbreviations: ['StPete'],
     setups: {
         audi90gto: [
             {
@@ -1982,6 +1995,7 @@ export const SUZUKA = {
 export const THE_BEND_GT_CIRCUIT = {
     title: 'The Bend',
     alternateTitle: 'Shell V-Power Motorsport Park at The Bend - GT Circuit',
+    abbreviations: ['SVPMPTB'],
     setups: {
         audi90gto: [],
         nissangtpzxt: [],
@@ -2183,14 +2197,14 @@ export const WATKINS_GLEN_CLASSIC = {
     title: 'Watkins Glen - Classic',
     alternateTitle: 'Watkins Glen International - Classic',
     aliases: ['The Glen'],
-    abbreviations: ['WG'],
+    abbreviations: ['WG', 'WatkinsNoBus', 'WatkinsNC'],
     setups: WATKINS_GLEN_BOOT.setups,
 };
 export const WATKINS_GLEN_CLASSIC_BOOT = {
     title: 'Watkins Glen - Classic Boot',
     alternateTitle: 'Watkins Glen International - Classic Boot',
     aliases: ['The Glen'],
-    abbreviations: ['WG'],
+    abbreviations: ['WG', 'WatkinsNCBoot'],
     setups: WATKINS_GLEN_BOOT.setups,
 };
 export const WATKINS_GLEN_CUP = {

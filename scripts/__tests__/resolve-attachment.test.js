@@ -32,6 +32,33 @@ describe('ordinary filenames', () => {
     });
 });
 
+// Real filenames from Discord that only resolve through a track's
+// `abbreviations` in track-data.js.
+describe('filename abbreviations', () => {
+    it.each([
+        ['maf_LRP_25s1_r0tech.sto', 'LIME_ROCK'],
+        ['Lgo26S1_RBR_Q60.sto', 'RED_BULL_RING'],
+        ['DWC_26S3_PI_R4.sto', 'PHILLIP_ISLAND'],
+        ['bpg_LB_R1.sto', 'LONG_BEACH'],
+        ['maf_stpete_26s3_q1.sto', 'ST_PETERSBURG'],
+        ['DWC_26S3_Oscher_R3.sto', 'OSCHERSLEBEN'],
+        ['F122_NGTP_PoconoRoadL_1-2.sto', 'POCONO_RACEWAY_2009_INTERNATIONAL'],
+        ['DWC_26S3_WatkinsNoBus_R2_wet_hdf.sto', 'WATKINS_GLEN_CLASSIC'],
+        ['F122_NZXT_WatkinsNCBoot_1-3.sto', 'WATKINS_GLEN_CLASSIC_BOOT'],
+        ['SVPMPTB.sto', 'THE_BEND_GT_CIRCUIT'],
+        ['nightona.sto', 'DAYTONA'],
+        ['Portlmao20c.sto', 'ALGARVE'],
+        ['F122_NZXT_OultonLongNC_1-3.sto', 'OULTON_PARK_INTL_NO_CHICANES'],
+        ['FS_2026S4_NGTP_RAm_Q.sto', 'ROAD_AMERICA'],
+        ['maf_road_atl_26s2_r1.sto', 'ROAD_ATLANTA'],
+        ['maf_nurbgp_26s3_r2.sto', 'NURBURGRING_GP'],
+        ['F122_NZXT_NurburgGP_1-2_Q.sto', 'NURBURGRING_GP'],
+        ['maf_RA500_24s2_R2.sto', 'ROAD_AMERICA_500'],
+    ])('%s -> %s', (filename, exportName) => {
+        expect(exportOf(filename)).toBe(exportName);
+    });
+});
+
 describe('Road Atlanta vs EchoPark (Atlanta) Road', () => {
     it.each([
         ['Lgo26S2_Road_Atlanta_Q81.sto', 'ROAD_ATLANTA'],
