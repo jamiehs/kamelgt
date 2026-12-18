@@ -1975,29 +1975,7 @@ export const VIR = {
     title: 'VIR',
     alternateTitle: 'Virginia International Raceway',
     setups: {
-        audi90gto: [
-            {
-                file: 'barber/Barber_BR-GTO_24s1_Q_v3.sto',
-                comment: QUAL,
-            },
-            {
-                file: 'barber/Barber_BR-GTO_24s1_race_v3.sto',
-            },
-            {
-                file: 'barber/barber-24S1-q.sto',
-                comment: QUAL,
-            },
-            {
-                file: 'barber/barber-24S1-r3.sto',
-            },
-            {
-                file: 'barber/maf_barber_24s1_q2.sto',
-                comment: QUAL,
-            },
-            {
-                file: 'barber/maf_barber_24s1_r2.sto',
-            },
-        ],
+        audi90gto: [],
         nissangtpzxt: [],
     },
 };
