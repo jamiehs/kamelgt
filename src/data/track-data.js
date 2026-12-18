@@ -260,7 +260,39 @@ export const BELLE_ISLE = {
 };
 export const BRANDS_HATCH = {
     title: 'Brands Hatch',
-};
+
+    setups: {
+        "audi90gto": [
+            {
+                file: 'brands-hatch/A90_Brands_25S1_Y_Gijsen_R.sto',
+            },
+            {
+                file: 'brands-hatch/Brands3.sto',
+            },
+            {
+                file: 'brands-hatch/Brandshatch22c.sto',
+            },
+            {
+                file: 'brands-hatch/DWC_25S1_BrandsGP_Q3.sto',
+                comment: QUAL
+            },
+            {
+                file: 'brands-hatch/DWC_25S1_BrandsGP_R3.sto',
+            },
+            {
+                file: 'brands-hatch/Silverstone_-_R_-_JDS.sto',
+            },
+            {
+                file: 'brands-hatch/maf_brands_25s1_q5.sto',
+                comment: QUAL
+            },
+            {
+                file: 'brands-hatch/maf_brands_25s1_r5.sto',
+            },
+        ],
+        "nissangtpzxt": [
+        ],
+    }};
 export const CHARLOTTE_ROVAL = {
     title: 'Charlotte - Roval',
     aliases: ['Charlotte Motor Speedway'],
@@ -1095,7 +1127,19 @@ export const MUGELLO = {
 };
 export const NAVARRA = {
     title: 'Circuito de Navarra',
-};
+
+    setups: {
+        "audi90gto": [
+            {
+                file: 'navarra/Navarra22c.sto',
+            },
+            {
+                file: 'navarra/Navarra_weird_gearing.sto',
+            },
+        ],
+        "nissangtpzxt": [
+        ],
+    }};
 export const NORDSCHLEIFE_INDUSTRIEFAHRTEN = {
     title: 'Nordschleife - Industriefahrten',
     alternateTitle: 'Nürburgring Nordschleife - Industriefahrten',
@@ -1532,17 +1576,20 @@ export const ROAD_ATLANTA = {
     setups: {
         audi90gto: [
             {
+                file: 'road-atlanta/DWC_26S2_RAtl_R1b.sto',
+            },
+            {
+                file: 'road-atlanta/RoadAtlanta23S3D2.sto',
+            },
+            {
+                file: 'road-atlanta/A90 - 22S4 - RoadAtlanta - J Del Olmo - R.sto',
+            },
+            {
                 file: 'road-atlanta/A90 - 22S4 - RoadAtlanta - Y Gijsen - 221129 - R.sto',
             },
             {
                 file: 'road-atlanta/A90_RoadAtlanta_23S3__Y_Gijsen_Q.sto',
                 comment: QUAL,
-            },
-            {
-                file: 'road-atlanta/A90 - 22S4 - RoadAtlanta - K Bouafia - R.sto',
-            },
-            {
-                file: 'road-atlanta/A90 - 22S4 - RoadAtlanta - J Del Olmo - R.sto',
             },
             {
                 file: 'road-atlanta/26s2-RoadAtlanta26c_Q.sto',
@@ -1554,11 +1601,11 @@ export const ROAD_ATLANTA = {
         ],
         nissangtpzxt: [
             {
-                file: 'road-atlanta/F122_NZXT_RoadAtlanta_1-6_Q.sto',
-                comment: QUAL,
+                file: 'road-atlanta/Lgo26S2_Road_Atlanta_Q81.sto',
+                comment: QUAL
             },
             {
-                file: 'road-atlanta/F122_NZXT_RoadAtlanta_1-6_R.sto',
+                file: 'road-atlanta/Lgo26S2_Road_Atlanta_R81.sto',
             },
             {
                 file: 'road-atlanta/2026S2_RAtlanta_5.sto',
