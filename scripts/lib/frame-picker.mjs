@@ -35,13 +35,27 @@ export function middleOutTimes(
     count = FRAME_COUNT,
     random = Math.random,
 ) {
+    return middleOutSlots(startSeconds, durationSeconds, count).map(({ low, high }) =>
+        Math.floor(low + (high - low) * random()),
+    );
+}
+
+/**
+ * The slots middleOutTimes picks from: the middle half of the race, split
+ * into `count` equal parts.
+ * @returns {{ low: number, high: number }[]} seconds, ascending.
+ */
+export function middleOutSlots(startSeconds, durationSeconds, count = FRAME_COUNT) {
     let raceStart = startSeconds + RACE_START_OFFSET;
     const end = durationSeconds ?? raceStart + FALLBACK_LENGTH;
     if (end - raceStart < MIN_RACE_LENGTH) raceStart = 0;
     const length = end - raceStart;
     const low = raceStart + length / 4;
     const slot = length / 2 / count;
-    return Array.from({ length: count }, (_, i) => Math.floor(low + slot * (i + random())));
+    return Array.from({ length: count }, (_, i) => ({
+        low: low + slot * i,
+        high: low + slot * (i + 1),
+    }));
 }
 
 /**

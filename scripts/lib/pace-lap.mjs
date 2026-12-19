@@ -5,7 +5,7 @@
 
 import path from 'path';
 
-import { middleOutTimes } from './frame-picker.mjs';
+import { middleOutSlots } from './frame-picker.mjs';
 import { quietProgress } from './progress.mjs';
 import {
     downloadRaceVideo,
@@ -38,6 +38,10 @@ export const PACE_PICKS = 4;
 export const TOWER_LINE = 0.05;
 export const BURSTS = 4;
 export const BURST_SIZE = 4;
+// When a burst would start on a title card (standings, an interview card):
+// try these offsets in turn, outward from the original time, staying inside
+// the burst's own slot so the bursts stay spread over the race.
+export const BURST_RETRIES = [60, -60, 120, -120];
 
 /**
  * How much of the timing tower's strip (left edge: x 1-11 %, y 15-75 %) is
@@ -97,6 +101,38 @@ export function burstTimes(starts, size = BURST_SIZE) {
 function clock(seconds) {
     const m = Math.floor(seconds / 60);
     return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+}
+
+/**
+ * The burst times, a burst's frames tagged with its row (1-BURSTS). A burst
+ * whose first frame is a title card moves by BURST_RETRIES within its slot;
+ * when every try is a card, that burst is left out.
+ * @returns {{ seconds: number, row: number }[]}
+ */
+function burstStarts(video, t, duration, dir, io, log) {
+    const times = [];
+    middleOutSlots(t, duration, BURSTS).forEach((slot, i) => {
+        const original = Math.floor(slot.low + (slot.high - slot.low) * io.random());
+        const tries = [
+            original,
+            ...BURST_RETRIES.map((d) => original + d).filter(
+                (s) => s >= slot.low && s <= slot.high,
+            ),
+        ];
+        const start = tries.find((s) => {
+            try {
+                return !io.isCard(io.extract(video, s, path.join(dir, `check-${s}.jpg`), 320));
+            } catch {
+                return false;
+            }
+        });
+        if (start === undefined) {
+            log(`  Burst ${i + 1} kept landing on title cards; leaving it out.`);
+            return;
+        }
+        for (const seconds of burstTimes([start])) times.push({ seconds, row: i + 1 });
+    });
+    return times;
 }
 
 const REAL_IO = {
@@ -219,17 +255,13 @@ export async function grabFromVideo(
     } else {
         log('  Pace lap not found; showing race frames only.');
     }
-    const times = burstTimes(middleOutTimes(t, duration, BURSTS, io.random));
     const bursts = [];
-    for (const [i, s] of times.entries()) {
+    for (const { seconds, row } of burstStarts(video, t, duration, tempDir, io, log)) {
         try {
-            bursts.push({
-                seconds: s,
-                file: io.extract(video, s, path.join(tempDir, `frame-${s}.jpg`)),
-                row: 1 + Math.floor(i / BURST_SIZE),
-            });
+            const file = io.extract(video, seconds, path.join(tempDir, `frame-${seconds}.jpg`));
+            bursts.push({ seconds, file, row });
         } catch (err) {
-            log(`  frame at ${clock(s)}: ${shortError(err)}`);
+            log(`  frame at ${clock(seconds)}: ${shortError(err)}`);
         }
     }
     const frames = [...pace, ...bursts];

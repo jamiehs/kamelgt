@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect, vi } from 'vitest';
+import { middleOutSlots, middleOutTimes } from '../lib/frame-picker.mjs';
 import { towerShare, gridEnd, spreadPicks, burstTimes, grabFromVideo } from '../lib/pace-lap.mjs';
 
 const scan = (seconds, card) => ({ seconds, card });
@@ -194,6 +195,60 @@ describe('grabFromVideo', () => {
         });
         expect(c).toEqual(['streamed']);
         expect(log).toHaveBeenCalledWith(expect.stringContaining("can't be read"));
+    });
+
+    describe('a burst that lands on a title card', () => {
+        const starts = (random = () => 0.5) => middleOutTimes(485, 4500, 4, random);
+        const cardAt = (bad) => (file) => {
+            const s = secondsOf(file);
+            return (s >= 1085 && s <= 1225) || bad.includes(s);
+        };
+        const firstBurst = (c) => c.find((x) => x.row === 1).seconds;
+
+        it('moves 60 s later first', async () => {
+            const [a] = starts();
+            const c = await grabFromVideo(URL, '/t', {
+                ...ids,
+                detector,
+                io: io({ isCard: cardAt([a]) }),
+            });
+            expect(firstBurst(c)).toBe(a + 60);
+            expect(c.filter((x) => x.row === 1)).toHaveLength(4);
+        });
+
+        it('then 60 s earlier', async () => {
+            const [a] = starts();
+            const c = await grabFromVideo(URL, '/t', {
+                ...ids,
+                detector,
+                io: io({ isCard: cardAt([a, a + 60]) }),
+            });
+            expect(firstBurst(c)).toBe(a - 60);
+        });
+
+        it("stays inside the burst's own slot", async () => {
+            const random = () => 0.999; // the burst starts at the end of its slot
+            const [a] = starts(random);
+            const [slot] = middleOutSlots(485, 4500, 4);
+            expect(a + 60).toBeGreaterThan(slot.high);
+            const c = await grabFromVideo(URL, '/t', {
+                ...ids,
+                detector,
+                io: io({ isCard: cardAt([a]), random }),
+            });
+            expect(firstBurst(c)).toBe(a - 60);
+        });
+
+        it('drops the row when every try is a card', async () => {
+            const [a] = starts();
+            const c = await grabFromVideo(URL, '/t', {
+                ...ids,
+                detector,
+                io: io({ isCard: cardAt([a, a + 60, a - 60, a + 120, a - 120]) }),
+            });
+            expect(c.some((x) => x.row === 1)).toBe(false);
+            expect(c).toHaveLength(16);
+        });
     });
 
     it('stops, without streaming, when the download is cancelled', async () => {

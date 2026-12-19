@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import {
     middleOutTimes,
+    middleOutSlots,
     parsePickAnswer,
     autoPick,
     sheetArgs,
@@ -9,6 +10,18 @@ import {
 } from '../lib/frame-picker.mjs';
 
 const half = () => 0.5;
+
+describe('middleOutSlots', () => {
+    it('splits the middle half of the race into equal slots', () => {
+        // ?t=0, 4500 s video: race 900..4500, middle half 1800..3600.
+        expect(middleOutSlots(0, 4500, 4)).toEqual([
+            { low: 1800, high: 2250 },
+            { low: 2250, high: 2700 },
+            { low: 2700, high: 3150 },
+            { low: 3150, high: 3600 },
+        ]);
+    });
+});
 
 describe('middleOutTimes', () => {
     // Qualifying starts at 10:00; the race at 25:00 and runs 80 minutes.
