@@ -4,6 +4,12 @@ Two scripts manage car setups: `fetch-setups` downloads files from Discord and `
 
 `add-broadcast` and `fix-thumbnails` look after the Broadcasts section.
 
+Every one of them lists its options with `--help` (after npm's `--`):
+
+```bash
+npm run fix-thumbnails -- --help
+```
+
 ## fetch-setups
 
 The normal weekly workflow — run this on Tuesday after race day (or whenever you want to pick up what the community posted):

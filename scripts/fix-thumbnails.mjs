@@ -39,6 +39,44 @@ import { loadCarDetectorShowing } from './lib/car-detector.mjs';
 import { createProgress, cleanUpOnCancel } from './lib/progress.mjs';
 import { interactiveChooser, autoChooser } from './lib/frame-picker.mjs';
 import { readKeepList } from './lib/thumbnail-keep.mjs';
+import { exitWithHelpIfAsked } from './lib/help.mjs';
+
+exitWithHelpIfAsked({
+    command: 'npm run fix-thumbnails --',
+    args: '[options]',
+    summary:
+        "Replaces YouTube thumbnails that won't do: GSRC title cards, and (with npm run setup-vision)\n" +
+        'frames with no cars. Each failure gets 12 frames from the middle of the race, saved full-size\n' +
+        'in thumbnail-archive/, and a replacement picked from them. Needs yt-dlp and ffmpeg.',
+    options: [
+        { flag: '--season <id>', text: 'Check one season only.', example: '--season 25S4' },
+        {
+            flag: '--round <n>',
+            text: 'With --season: check one broadcast only.',
+            example: '--round 6',
+        },
+        {
+            flag: '--pick',
+            text: 'Choose each replacement from a numbered contact sheet (else automatic).',
+        },
+        {
+            flag: '--force',
+            text: 'With --season: offer frames even when the check passes.',
+        },
+        {
+            flag: '--cars <line>',
+            text: 'off = title cards only, empty = no cars (default), lonely = one car or none.',
+            example: '--cars lonely',
+        },
+        { flag: '--dry-run', text: 'List the failures, change nothing.' },
+        { flag: '--help, -h', text: 'Show this help.' },
+    ],
+    examples: [
+        'npm run fix-thumbnails -- --dry-run',
+        'npm run fix-thumbnails -- --pick --season 25S4',
+        'npm run fix-thumbnails -- --pick --season 25S4 --round 4 --force',
+    ],
+});
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');

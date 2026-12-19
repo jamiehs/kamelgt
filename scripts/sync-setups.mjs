@@ -17,6 +17,29 @@ import {
     hasSetupsBlock,
 } from './lib/write-track-data.mjs';
 import { prompt } from './lib/prompt.mjs';
+import { exitWithHelpIfAsked } from './lib/help.mjs';
+
+exitWithHelpIfAsked({
+    command: 'npm run sync-setups --',
+    args: '[track] [options]',
+    summary:
+        'Registers .sto setups in src/data/track-data.js. Without a track: the new files in\n' +
+        'public/setups/ (not yet tracked by git). fetch-setups runs this for you.',
+    options: [
+        {
+            flag: '<track>',
+            text: 'Register every file in public/setups/*/<track>/, tracked or not.',
+            example: 'barber',
+        },
+        {
+            flag: '--export=<name>',
+            text: "With <track>: the track-data export to use when the folder name doesn't match.",
+            example: '--export=ROAD_ATLANTA',
+        },
+        { flag: '--help, -h', text: 'Show this help.' },
+    ],
+    examples: ['npm run sync-setups', 'npm run sync-setups barber'],
+});
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');

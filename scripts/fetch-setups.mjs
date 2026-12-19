@@ -10,6 +10,30 @@ import { resolveAttachment } from './lib/resolve-attachment.mjs';
 import { detectType } from './lib/parse-filename.mjs';
 import { writeMeta } from './lib/meta.mjs';
 import { prompt } from './lib/prompt.mjs';
+import { exitWithHelpIfAsked } from './lib/help.mjs';
+
+exitWithHelpIfAsked({
+    command: 'npm run fetch-setups --',
+    args: '[track] [options]',
+    summary:
+        'Downloads .sto setups posted in #audi-setups and #nissan-setups on Discord, files them\n' +
+        'under public/setups/<car>/<track>/, then runs sync-setups. Needs .env (see .env.example).',
+    options: [
+        {
+            flag: '<track>',
+            text: 'Backfill one track: scan 2 years of history, keep only its files.',
+            example: 'barber',
+        },
+        { flag: '--days=<n>', text: 'How far back to look (default 7).', example: '--days=14' },
+        { flag: '--completions', text: 'Print every track folder name (for tab completion).' },
+        { flag: '--help, -h', text: 'Show this help.' },
+    ],
+    examples: [
+        'npm run fetch-setups                  the weekly run: the last 7 days',
+        'npm run fetch-setups -- --days=14',
+        'npm run fetch-setups barber           every setup for Barber, from 2 years back',
+    ],
+});
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
@@ -146,7 +170,10 @@ for (const channel of CHANNELS) {
                     resolved = candidates[num - 1];
                 } else {
                     const resolvedByName = trackIndex.resolve(answer);
-                    resolved = { folderName: answer, exportName: resolvedByName?.exportName ?? null };
+                    resolved = {
+                        folderName: answer,
+                        exportName: resolvedByName?.exportName ?? null,
+                    };
                 }
             } else {
                 const answer = await prompt(

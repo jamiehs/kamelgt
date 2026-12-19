@@ -25,6 +25,26 @@ import { createProgress, cleanUpOnCancel } from './lib/progress.mjs';
 import { interactiveChooser, autoChooser } from './lib/frame-picker.mjs';
 import { checkYtDlpAvailable, searchYouTube, hasAired } from './lib/yt-search.mjs';
 import { prompt } from './lib/prompt.mjs';
+import { exitWithHelpIfAsked } from './lib/help.mjs';
+
+exitWithHelpIfAsked({
+    command: 'npm run add-broadcast --',
+    args: '[options]',
+    summary:
+        "Finds the current season's next round without a video in src/data/broadcasts.ts, searches\n" +
+        "YouTube for GSRC's broadcast of it and writes the URL (with a ?t= start time). A stream that\n" +
+        "hasn't aired yet is skipped. Then checks the thumbnail like fix-thumbnails and archives 12\n" +
+        'full-size frames in thumbnail-archive/. Needs yt-dlp and ffmpeg.',
+    options: [
+        {
+            flag: '--season <id>',
+            text: 'Fill a round of this season instead of the current one.',
+            example: '--season 26S4',
+        },
+        { flag: '--help, -h', text: 'Show this help.' },
+    ],
+    examples: ['npm run add-broadcast', 'npm run add-broadcast -- --season 26S4'],
+});
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
