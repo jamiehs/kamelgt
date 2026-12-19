@@ -42,8 +42,9 @@ exitWithHelpIfAsked({
     args: '[options]',
     summary:
         "Replaces YouTube thumbnails that won't do: GSRC title cards, and (with npm run setup-vision)\n" +
-        'frames with no cars. Each failure gets 12 frames from the middle of the race, saved full-size\n' +
-        'in thumbnail-archive/, and a replacement picked from them. Needs yt-dlp and ffmpeg.',
+        'frames with no cars, unless CLIP rates them a scenic view of the track. Each failure gets 12\n' +
+        'frames from the middle of the race, saved full-size in thumbnail-archive/, and a replacement\n' +
+        'picked from them. Needs yt-dlp and ffmpeg.',
     options: [
         { flag: '--season <id>', text: 'Check one season only.', example: '--season 25S4' },
         {

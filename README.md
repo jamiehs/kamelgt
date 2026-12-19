@@ -87,6 +87,7 @@ Full details, including what each script asks and what to watch out for: **[docs
 
 - **Title cards:** a frame that is one vivid colour edge to edge (GSRC's red "starting grid" cards) fails. This is plain colour arithmetic with ffmpeg.
 - **No cars:** with the optional car detector (`npm run setup-vision`: about 480 MB, git-ignored, never installed by the deploy), a frame with no cars fails too: commentator webcams, empty track, white grid cards. Without the detector, the scripts say so and check title cards only.
+- **Scenic shots:** a no-car thumbnail that shows the track itself (the Road America arch, a wide view of the Nürburgring) is kept anyway when CLIP rates it 0.85 or more for scenery, with the track's name on a sign as a bonus. CLIP comes with the detector and downloads (about 150 MB) the first time it's needed.
 - **Picking a replacement:** for a failure, the script grabs 12 frames spread over the middle of the race and shows them on a numbered contact sheet. Pick a number, `d` to keep YouTube's (remembered in `scripts/data/thumbnail-keep.json`), `a` to let it choose the frame with the most cars, or `s` to skip. Progress bars show each step.
 - **One broadcast at a time:** `fix-thumbnails -- --pick --season 25S4 --round 4`, plus `--force` when the check passed but you disagree (the detector once took flags on poles for a boat).
 

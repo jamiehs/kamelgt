@@ -221,6 +221,28 @@ scripts print one line saying the car check was skipped and carry on.
 | `--cars lonely`          | one car or none  |
 | `--cars off`             | title cards only |
 
+### Scenic shots
+
+GSRC's pre-race cameras sometimes show the track itself, with no cars: the
+Road America arch, a wide view of the Nürburgring. Those make good thumbnails,
+so when YouTube's thumbnail fails only for want of cars, the scripts ask
+[CLIP](https://openai.com/research/clip) how scenic it is. At 0.85 or above
+it is kept, with a line like:
+
+```
+YouTube's thumbnail has no cars but is a scenic shot (0.96): keeping it.
+```
+
+The round's track name on a sign counts in its favour. Webcams, results
+tables, cockpit views and title cards are never kept this way (title cards
+are not even asked). `fix-thumbnails` lists these under "Kept as scenic
+shots"; `--force` still offers frames for one.
+
+CLIP runs in the same optional vision package. It is downloaded the first
+time a thumbnail needs it (about 150 MB, into the git-ignored
+`scripts/vision/models/`); the scripts say so while it loads. If it can't
+load, the failure stands and the scripts say why once.
+
 ### Picking a replacement
 
 For each failure, the script grabs 12 frames spread at random over the middle

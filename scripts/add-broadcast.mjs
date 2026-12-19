@@ -34,8 +34,8 @@ exitWithHelpIfAsked({
     summary:
         "Finds the current season's next round without a video in src/data/broadcasts.ts, searches\n" +
         "YouTube for GSRC's broadcast of it and writes the URL (with a ?t= start time). A stream that\n" +
-        "hasn't aired yet is skipped. Then checks the thumbnail like fix-thumbnails and archives 12\n" +
-        'full-size frames in thumbnail-archive/. Needs yt-dlp and ffmpeg.',
+        "hasn't aired yet is skipped. Then checks the thumbnail like fix-thumbnails (a scenic shot is\n" +
+        'kept) and archives 12 full-size frames in thumbnail-archive/. Needs yt-dlp and ffmpeg.',
     options: [
         {
             flag: '--season <id>',
