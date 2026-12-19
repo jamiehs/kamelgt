@@ -197,6 +197,24 @@ describe('checkBroadcastThumbnail', () => {
     }
     const thumbPath = (root) => path.join(root, 'public/custom-thumbs/26s4-r10-road-america.jpg');
 
+    it("treats a thumbnail YouTube hasn't made yet as a failure and offers frames", async () => {
+        const { root, options, grab } = setup();
+        const log = vi.fn();
+        const result = await checkBroadcastThumbnail(URL, {
+            ...options,
+            download: async () => {
+                throw new Error('hq3 for abcdefghijk: HTTP 404');
+            },
+            choose: async () => ({ kind: 'frame', index: 0 }),
+            log,
+        });
+        expect(grab).toHaveBeenCalled();
+        expect(result.status).toBe('fixed');
+        expect(result.reason).toBe('no-thumbnail');
+        expect(existsSync(thumbPath(root))).toBe(true);
+        expect(log).toHaveBeenCalledWith(expect.stringContaining('HTTP 404'));
+    });
+
     it('passes the round to the grabber', async () => {
         const { options, grab } = setup();
         await checkBroadcastThumbnail(URL, { ...options, choose: async () => ({ kind: 'skip' }) });

@@ -184,6 +184,20 @@ describe('grabFromVideo', () => {
         expect(c).toHaveLength(19);
     });
 
+    it('repairs a video whose length is missing, then carries on', async () => {
+        let repaired = false;
+        const repair = vi.fn(() => {
+            repaired = true;
+        });
+        const c = await grabFromVideo(URL, '/t', {
+            ...ids,
+            detector,
+            io: io({ duration: () => (repaired ? 4500 : null), repair }),
+        });
+        expect(repair).toHaveBeenCalledWith('/v/26s4-r11-zolder.mp4');
+        expect(c).toHaveLength(20);
+    });
+
     it("streams when the video can't be read at all", async () => {
         const log = vi.fn();
         const stream = vi.fn(async () => ['streamed']);
@@ -191,7 +205,7 @@ describe('grabFromVideo', () => {
             ...ids,
             detector,
             log,
-            io: io({ duration: () => null, stream }),
+            io: io({ duration: () => null, repair: () => {}, stream }),
         });
         expect(c).toEqual(['streamed']);
         expect(log).toHaveBeenCalledWith(expect.stringContaining("can't be read"));
@@ -249,6 +263,21 @@ describe('grabFromVideo', () => {
             expect(c.some((x) => x.row === 1)).toBe(false);
             expect(c).toHaveLength(16);
         });
+    });
+
+    it('offers no frames, and says why, when streaming fails too', async () => {
+        const log = vi.fn();
+        const failing = io({
+            download: async () => {
+                throw new Error('ERROR: [youtube] x: Requested format is not available');
+            },
+            stream: async () => {
+                throw new Error('ERROR: [youtube] x: Requested format is not available');
+            },
+        });
+        const c = await grabFromVideo(URL, '/t', { ...ids, detector, log, io: failing });
+        expect(c).toEqual([]);
+        expect(log).toHaveBeenCalledWith(expect.stringContaining('Streaming failed too'));
     });
 
     it('stops, without streaming, when the download is cancelled', async () => {

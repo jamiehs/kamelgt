@@ -8,6 +8,7 @@ import {
     parsePercent,
     downloadRaceVideo,
     frameArgs,
+    repairArgs,
 } from '../lib/race-video.mjs';
 
 /** A stand-in for a spawned process: prints, then exits with `code`. */
@@ -40,10 +41,27 @@ describe('downloadArgs', () => {
     });
 });
 
+describe('VIDEO_FORMAT', () => {
+    it('falls back to DASH 720p, then anything up to 720p', () => {
+        // A stream YouTube is still processing (post_live) has DASH formats only.
+        const choices = VIDEO_FORMAT.split('/');
+        expect(choices[0]).toContain('protocol=https');
+        expect(choices).toContain('bv*[height=720]');
+        expect(choices.at(-1)).toBe('bv*[height<=720]');
+    });
+});
+
 describe('parsePercent', () => {
     it('reads the progress lines', () => {
         expect(parsePercent('download:  42.3%')).toBe(42);
         expect(parsePercent('[info] something')).toBeNull();
+    });
+
+    it('counts segments when there is no percentage', () => {
+        // DASH segments of a stream still being processed report no size.
+        expect(parsePercent('download:    N/A 12/240')).toBe(5);
+        expect(parsePercent('download:  42.3% 12/240')).toBe(42);
+        expect(parsePercent('download:    N/A NA/NA')).toBeNull();
     });
 });
 
@@ -75,6 +93,15 @@ describe('downloadRaceVideo', () => {
         await expect(
             downloadRaceVideo('u', '/v/x.mp4', { spawnFn, exists: () => false, makeDir: noDir }),
         ).rejects.toThrow('ERROR: HTTP Error 403: Forbidden');
+    });
+});
+
+describe('repairArgs', () => {
+    it('copies the video into an MP4 without re-encoding', () => {
+        const args = repairArgs('/v/x.mp4', '/v/x.fixing.mp4');
+        expect(args.slice(args.indexOf('-i'), args.indexOf('-i') + 2)).toEqual(['-i', '/v/x.mp4']);
+        expect(args.join(' ')).toContain('-c copy');
+        expect(args.at(-1)).toBe('/v/x.fixing.mp4');
     });
 });
 

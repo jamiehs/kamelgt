@@ -621,17 +621,26 @@ export async function checkBroadcastThumbnail(
     if (!id) throw new Error(`No YouTube id in ${videoUrl}`);
 
     const hq3 = path.join(tempDir, `${id}.jpg`);
-    await download(id, hq3);
-    const { score, cars, scenic, reason } = await judgeThumbnail(hq3, {
-        trackKey,
-        detector,
-        sceneScorer,
-        carLine,
-        force,
-        crop,
-        scoreThumb,
-        log,
-    });
+    let verdict;
+    try {
+        await download(id, hq3);
+        verdict = await judgeThumbnail(hq3, {
+            trackKey,
+            detector,
+            sceneScorer,
+            carLine,
+            force,
+            crop,
+            scoreThumb,
+            log,
+        });
+    } catch (err) {
+        // A video that has only just finished processing often has no hq3
+        // yet (HTTP 404): treat it as a failed thumbnail and offer frames.
+        log(`  YouTube's thumbnail isn't available (${shortError(err)}).`);
+        verdict = { score: null, cars: null, scenic: null, reason: 'no-thumbnail' };
+    }
+    const { score, cars, scenic, reason } = verdict;
     if (!reason && scenic !== null) {
         log(
             `  YouTube's thumbnail has no cars but is a scenic shot (${scenic.toFixed(2)}): keeping it.`,
@@ -639,7 +648,7 @@ export async function checkBroadcastThumbnail(
     }
     if (!reason && !(archiveRoot && archiveAlways)) return { status: 'ok', score, cars, scenic };
 
-    if (reason) {
+    if (reason && score) {
         const carsNote = cars ? `, ${cars.count} ${cars.count === 1 ? 'car' : 'cars'}` : '';
         log(`  YouTube's thumbnail failed: ${reason} (${describeScore(score)}${carsNote}).`);
     }

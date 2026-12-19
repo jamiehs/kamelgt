@@ -11,6 +11,7 @@ import {
     downloadRaceVideo,
     extractFrame,
     readRgb,
+    repairVideo,
     videoDuration,
     videoPath,
 } from './race-video.mjs';
@@ -135,10 +136,23 @@ function burstStarts(video, t, duration, dir, io, log) {
     return times;
 }
 
+/** The streamed frames, or none (said why) when streaming fails too. */
+async function streamOrNothing(videoUrl, tempDir, options, io) {
+    try {
+        return await io.stream(videoUrl, tempDir, options);
+    } catch (err) {
+        if (options.signal?.aborted) throw err;
+        options.log(`  Streaming failed too (${shortError(err)}). Try again later with:`);
+        options.log('  npm run fix-thumbnails -- --pick');
+        return [];
+    }
+}
+
 const REAL_IO = {
     videoPath,
     download: (url, dest, options) => downloadRaceVideo(url, dest, options),
     duration: videoDuration,
+    repair: repairVideo,
     extract: extractFrame,
     isCard: (file) => isTitleCard(scoreFrame(readSample(file))),
     tower: (file) => towerShare(readRgb(file, 160, 90), 160, 90),
@@ -229,13 +243,22 @@ export async function grabFromVideo(
     } catch (err) {
         if (signal?.aborted) throw err;
         log(`  Download failed (${shortError(err)}); streaming frames instead.`);
-        return io.stream(videoUrl, tempDir, { detector, log, progress, signal });
+        return streamOrNothing(videoUrl, tempDir, { detector, log, progress, signal }, io);
     }
-    const duration = io.duration(video);
+    let duration = io.duration(video);
+    if (duration === null) {
+        // Made from DASH segments: copy it into a proper MP4 (under a second).
+        try {
+            io.repair(video);
+            duration = io.duration(video);
+        } catch (err) {
+            log(`  Couldn't repair the video: ${shortError(err)}`);
+        }
+    }
     if (duration === null) {
         // Kept, not deleted: delete working-data/videos/<file> to download again.
         log(`  The video can't be read (${path.basename(video)}); streaming frames instead.`);
-        return io.stream(videoUrl, tempDir, { detector, log, progress, signal });
+        return streamOrNothing(videoUrl, tempDir, { detector, log, progress, signal }, io);
     }
     const t = startSecondsFromUrl(videoUrl);
     const step = progress.step('  Finding the pace lap');
