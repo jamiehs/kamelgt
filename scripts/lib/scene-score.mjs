@@ -67,18 +67,23 @@ async function loadClip(visionDir) {
  * A scenic scorer that loads CLIP only when first asked, since most runs
  * never need it. score() gives null when CLIP is missing, failed to load
  * (said once) or failed on that image (said each time); the frame then
- * simply isn't rescued.
+ * simply isn't rescued. onLoadStart runs once, just before loading, so a
+ * script can say what the pause is.
  * @returns {{ score(file: string, trackKey: string): Promise<number | null> }}
  */
 export function createSceneScorer({
     visionDir = DEFAULT_VISION_DIR,
     log = console.warn,
     load = () => loadClip(visionDir),
+    onLoadStart = () => {},
 } = {}) {
     let classifier;
     const classifierOnce = () => {
         classifier ??= Promise.resolve()
-            .then(load)
+            .then(() => {
+                onLoadStart();
+                return load();
+            })
             .catch((err) => {
                 log(`Scenic check unavailable, CLIP failed to load: ${err.message}`);
                 return null;
@@ -98,4 +103,16 @@ export function createSceneScorer({
             }
         },
     };
+}
+
+/** createSceneScorer whose messages go above a progress bar. */
+export function createSceneScorerShowing(progress, options = {}) {
+    return createSceneScorer({
+        log: (message) => progress.log(`  ${message}`),
+        onLoadStart: () =>
+            progress.log(
+                '  Loading the scenic check (the first time, CLIP downloads about 150 MB)...',
+            ),
+        ...options,
+    });
 }

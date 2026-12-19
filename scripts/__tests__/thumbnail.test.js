@@ -25,6 +25,7 @@ import {
     thumbnailTargets,
     archiveFileName,
     checkBroadcastThumbnail,
+    judgeThumbnail,
     startSecondsFromUrl,
     thumbFileName,
     SAMPLE_WIDTH,
@@ -328,6 +329,94 @@ describe('checkBroadcastThumbnail', () => {
         expect(result).toMatchObject({ status: 'skipped', reason: 'no-cars' });
         expect(result.cars.count).toBe(0);
         expect(grab).toHaveBeenCalled();
+    });
+
+    it('keeps a no-car thumbnail that is a scenic shot', async () => {
+        const { options, grab } = setup({ score: RACING });
+        const log = vi.fn();
+        const sceneScorer = { score: vi.fn(async () => 0.93) };
+        const result = await checkBroadcastThumbnail(URL, {
+            ...options,
+            detector: { detect: async () => [] },
+            crop: (src, dest) => writeFileSync(dest, 'cropped'),
+            sceneScorer,
+            log,
+        });
+        expect(result).toMatchObject({ status: 'ok', scenic: 0.93 });
+        expect(grab).not.toHaveBeenCalled();
+        expect(sceneScorer.score).toHaveBeenCalledWith(expect.any(String), 'ROAD_AMERICA');
+        expect(log.mock.calls.flat().join(' ')).toContain('scenic shot (0.93)');
+    });
+});
+
+describe('judgeThumbnail', () => {
+    const CARD = { hue: 0, dominant: 0.7, border: 0.8, brightness: 0.5 };
+    const RACING = { hue: 90, dominant: 0.2, border: 0.1, brightness: 0.5 };
+    const NO_CARS = { detect: async () => [] };
+    const MANY_CARS = {
+        detect: async () =>
+            [0.1, 0.3, 0.5].map((x) => ({
+                label: 'car',
+                score: 0.9,
+                box: { xmin: x, ymin: 0.5, xmax: x + 0.1, ymax: 0.6 },
+            })),
+    };
+    const dirs = [];
+    afterEach(() => {
+        for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+    });
+    function judge({ score = RACING, detector = NO_CARS, scenic = 0.93, ...rest } = {}) {
+        const root = mkdtempSync(path.join(tmpdir(), 'kamelgt-judge-'));
+        dirs.push(root);
+        const file = path.join(root, 'abc.jpg');
+        writeFileSync(file, 'hq3');
+        const sceneScorer = { score: vi.fn(async () => scenic) };
+        const verdict = judgeThumbnail(file, {
+            trackKey: 'ROAD_AMERICA',
+            detector,
+            sceneScorer,
+            carLine: 'empty',
+            scoreThumb: () => score,
+            crop: (src, dest) => writeFileSync(dest, 'cropped'),
+            ...rest,
+        });
+        return { verdict, sceneScorer };
+    }
+
+    it('passes a no-car frame that scores as scenic', async () => {
+        const { verdict } = judge();
+        expect(await verdict).toMatchObject({ reason: null, scenic: 0.93 });
+    });
+    it('fails it just under the line', async () => {
+        const { verdict } = judge({ scenic: 0.84 });
+        expect(await verdict).toMatchObject({ reason: 'no-cars', scenic: 0.84 });
+    });
+    it('never rescues a title card', async () => {
+        const { verdict, sceneScorer } = judge({ score: CARD });
+        expect((await verdict).reason).toBe('title-card');
+        expect(sceneScorer.score).not.toHaveBeenCalled();
+    });
+    it('does not ask with the car check off', async () => {
+        const { verdict, sceneScorer } = judge({ carLine: 'off' });
+        expect((await verdict).reason).toBeNull();
+        expect(sceneScorer.score).not.toHaveBeenCalled();
+    });
+    it('does not ask when the cars pass', async () => {
+        const { verdict, sceneScorer } = judge({ detector: MANY_CARS });
+        expect((await verdict).reason).toBeNull();
+        expect(sceneScorer.score).not.toHaveBeenCalled();
+    });
+    it('keeps the failure when the scenic check has no answer', async () => {
+        const { verdict } = judge({ scenic: null });
+        expect(await verdict).toMatchObject({ reason: 'no-cars', scenic: null });
+    });
+    it('still forces a scenic pass when asked', async () => {
+        const { verdict } = judge({ force: true });
+        expect((await verdict).reason).toBe('forced');
+    });
+    it('works without a scenic scorer', async () => {
+        const { verdict } = judge({ sceneScorer: null });
+        expect(await verdict).toMatchObject({ reason: 'no-cars', scenic: null });
     });
 });
 

@@ -8,6 +8,7 @@ import {
     sceneLabels,
     scenicScore,
     createSceneScorer,
+    createSceneScorerShowing,
 } from '../lib/scene-score.mjs';
 
 describe('signName', () => {
@@ -98,10 +99,30 @@ describe('createSceneScorer', () => {
         expect(log).toHaveBeenCalledTimes(1);
     });
 
+    it('says when it starts loading, once', async () => {
+        const onLoadStart = vi.fn();
+        const scorer = createSceneScorer({ load: async () => fakeClassifier(), onLoadStart });
+        expect(onLoadStart).not.toHaveBeenCalled();
+        await scorer.score('a.jpg', 'SEBRING');
+        await scorer.score('b.jpg', 'SEBRING');
+        expect(onLoadStart).toHaveBeenCalledTimes(1);
+    });
+
     it('gives null quietly when the vision package is not installed', async () => {
         const log = vi.fn();
         const scorer = createSceneScorer({ load: async () => null, log });
         expect(await scorer.score('a.jpg', 'SEBRING')).toBeNull();
         expect(log).not.toHaveBeenCalled();
+    });
+});
+
+describe('createSceneScorerShowing', () => {
+    it('says above the progress bar when CLIP starts loading', async () => {
+        const progress = { log: vi.fn() };
+        const scorer = createSceneScorerShowing(progress, {
+            load: async () => async () => [],
+        });
+        await scorer.score('a.jpg', 'SEBRING');
+        expect(progress.log.mock.calls[0][0]).toContain('Loading the scenic check');
     });
 });

@@ -21,20 +21,16 @@ import { parseSeasonBlocks, insertThumb } from './lib/broadcast-data.mjs';
 import { checkYtDlpAvailable } from './lib/yt-search.mjs';
 import {
     checkFfmpegAvailable,
-    cropLetterbox,
     downloadYouTubeThumb,
-    readSample,
-    scoreFrame,
     describeScore,
-    isTitleCard,
-    thumbnailFailure,
     youTubeId,
     checkBroadcastThumbnail,
     thumbnailTargets,
     ARCHIVE_DIR,
     shortError,
-    safeCarStats,
+    judgeThumbnail,
 } from './lib/thumbnail.mjs';
+import { createSceneScorerShowing } from './lib/scene-score.mjs';
 import { loadCarDetectorShowing } from './lib/car-detector.mjs';
 import { createProgress, cleanUpOnCancel } from './lib/progress.mjs';
 import { interactiveChooser, autoChooser } from './lib/frame-picker.mjs';
@@ -122,6 +118,8 @@ async function main() {
     }
     const progress = createProgress();
     const detector = carLine === 'off' ? null : await loadCarDetectorShowing(progress);
+    // Loads CLIP only if a thumbnail fails for want of cars.
+    const sceneScorer = detector ? createSceneScorerShowing(progress) : null;
 
     // Every broadcast with a video, no thumbnail of its own, and not kept.
     const targets = thumbnailTargets(parseSeasonBlocks(readFileSync(BROADCASTS_PATH, 'utf8')), {
@@ -143,6 +141,7 @@ async function main() {
     try {
         // First pass: judge YouTube's thumbnails, all of them.
         const bad = [];
+        const scenicShots = [];
         const checking = progress.bar(
             `Checking ${targets.length} YouTube thumbnails`,
             targets.length,
@@ -159,19 +158,15 @@ async function main() {
                 checking.tick();
                 continue;
             }
-            const score = scoreFrame(readSample(file, true));
-            let cars = null;
-            if (detector && !isTitleCard(score)) {
-                const cropped = path.join(tempDir, `${id}-16x9.jpg`);
-                try {
-                    cropLetterbox(file, cropped);
-                    cars = await safeCarStats(detector, cropped, progress.log);
-                } catch (err) {
-                    progress.log(`  ${name}: car check failed: ${err.message}`);
-                }
-            }
-            // --force: offer frames even when the check passes.
-            const reason = thumbnailFailure(score, cars, carLine) ?? (force ? 'forced' : null);
+            const { score, cars, scenic, reason } = await judgeThumbnail(file, {
+                trackKey: t.trackKey,
+                detector,
+                sceneScorer,
+                carLine,
+                force,
+                log: (message) => progress.log(`  ${name}: ${message.trim()}`),
+            });
+            if (!reason && scenic !== null) scenicShots.push({ ...t, cars, scenic });
             if (reason) bad.push({ ...t, score, cars, reason });
             checking.tick();
         }
@@ -185,6 +180,15 @@ async function main() {
                       ? `${b.cars.count} ${b.cars.count === 1 ? 'car' : 'cars'}`
                       : 'no car check';
             console.log(`  ${b.seasonId} R${b.index + 1} ${b.trackKey}  ${b.reason} (${detail})`);
+        }
+        if (scenicShots.length > 0) {
+            console.log(`Kept as scenic shots: ${scenicShots.length}`);
+            for (const s of scenicShots) {
+                const cars = `${s.cars.count} ${s.cars.count === 1 ? 'car' : 'cars'}`;
+                console.log(
+                    `  ${s.seasonId} R${s.index + 1} ${s.trackKey}  ${cars}, scenic ${s.scenic.toFixed(2)}`,
+                );
+            }
         }
         if (dryRun || bad.length === 0) return;
 
@@ -206,6 +210,7 @@ async function main() {
                     publicDir: PUBLIC_DIR,
                     tempDir: broadcastDir,
                     detector,
+                    sceneScorer,
                     carLine,
                     archiveRoot: ARCHIVE_DIR,
                     choose,

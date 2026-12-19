@@ -21,6 +21,7 @@ import {
     shortError,
 } from './lib/thumbnail.mjs';
 import { loadCarDetectorShowing } from './lib/car-detector.mjs';
+import { createSceneScorerShowing } from './lib/scene-score.mjs';
 import { createProgress, cleanUpOnCancel } from './lib/progress.mjs';
 import { interactiveChooser, autoChooser } from './lib/frame-picker.mjs';
 import { checkYtDlpAvailable, searchYouTube, hasAired } from './lib/yt-search.mjs';
@@ -83,6 +84,7 @@ async function fixThumbnail(content, block, roundNumber, url) {
     try {
         console.log('Checking the YouTube thumbnail...');
         const detector = await loadCarDetectorShowing(progress);
+        const sceneScorer = detector ? createSceneScorerShowing(progress) : null;
         const result = await checkBroadcastThumbnail(url, {
             seasonId: block.id,
             roundNumber,
@@ -90,6 +92,7 @@ async function fixThumbnail(content, block, roundNumber, url) {
             publicDir: PUBLIC_DIR,
             tempDir,
             detector,
+            sceneScorer,
             carLine: 'empty',
             archiveRoot: ARCHIVE_DIR,
             archiveAlways: true,

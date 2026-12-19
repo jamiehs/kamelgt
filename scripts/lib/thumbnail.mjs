@@ -25,6 +25,7 @@ import {
 } from './frame-picker.mjs';
 import { addToKeepList, KEEP_PATH } from './thumbnail-keep.mjs';
 import { quietProgress } from './progress.mjs';
+import { SCENIC_LINE } from './scene-score.mjs';
 
 const execFileAsync = promisify(execFile);
 
@@ -524,16 +525,60 @@ export function youTubeId(url) {
 }
 
 /**
+ * The verdict on one thumbnail: its colour score, its cars (with a detector)
+ * and, when it fails only for want of cars, how scenic it is. A scenic shot
+ * at SCENIC_LINE or above passes; title cards never get that chance.
+ * force (the person running the script disagrees with a pass) fails it.
+ * @returns {Promise<{ score: object, cars: object | null, scenic: number | null,
+ *   reason: string | null }>}
+ */
+export async function judgeThumbnail(
+    file,
+    {
+        trackKey,
+        detector = null,
+        sceneScorer = null,
+        carLine = 'empty',
+        force = false,
+        crop = cropLetterbox,
+        scoreThumb = (f) => scoreFrame(readSample(f, true)),
+        log = () => {},
+    },
+) {
+    const score = scoreThumb(file);
+    let cars = null;
+    let scenic = null;
+    const cropped = file.replace(/\.jpg$/, '-16x9.jpg');
+    if (detector && carLine !== 'off' && !isTitleCard(score)) {
+        try {
+            crop(file, cropped);
+            cars = await safeCarStats(detector, cropped, log);
+        } catch (err) {
+            log(`  Car check failed: ${err.message}`);
+        }
+    }
+    let reason = thumbnailFailure(score, cars, carLine);
+    if ((reason === 'no-cars' || reason === 'one-car') && sceneScorer) {
+        scenic = await sceneScorer.score(cropped, trackKey);
+        if (scenic !== null && scenic >= SCENIC_LINE) reason = null;
+    }
+    return { score, cars, scenic, reason: reason ?? (force ? 'forced' : null) };
+}
+
+/**
  * Checks YouTube's own thumbnail for a broadcast. If it fails (a title card,
  * or with a detector too few cars), grabs frames from the race and lets
  * `choose` decide: a frame, keep YouTube's, the automatic pick, or skip.
  * @param {object} options
  * @param {object | null} [options.detector] from loadCarDetector.
+ * @param {object | null} [options.sceneScorer] from createSceneScorer: keeps a
+ *   no-car thumbnail that is a scenic shot.
  * @param {'off' | 'empty' | 'lonely'} [options.carLine]
  * @param {Function} [options.choose] interactiveChooser() or autoChooser.
  * @param {boolean} [options.force] offer frames even when the thumbnail passes.
  * @returns {Promise<{ status: 'ok' | 'fixed' | 'kept' | 'skipped' | 'unfixed',
- *   reason?: string, thumb?: string, score: object, cars: object | null }>}
+ *   reason?: string, thumb?: string, score: object, cars: object | null,
+ *   scenic: number | null }>}
  *   thumb is the path to put in broadcasts.ts, e.g. '/custom-thumbs/26s4-r10-road-america.jpg'.
  */
 export async function checkBroadcastThumbnail(
@@ -545,6 +590,7 @@ export async function checkBroadcastThumbnail(
         publicDir,
         tempDir,
         detector = null,
+        sceneScorer = null,
         carLine = 'empty',
         choose = autoChooser,
         keepPath = KEEP_PATH,
@@ -567,20 +613,22 @@ export async function checkBroadcastThumbnail(
 
     const hq3 = path.join(tempDir, `${id}.jpg`);
     await download(id, hq3);
-    const score = scoreThumb(hq3);
-    let cars = null;
-    if (detector && carLine !== 'off' && !isTitleCard(score)) {
-        const cropped = path.join(tempDir, `${id}-16x9.jpg`);
-        try {
-            crop(hq3, cropped);
-            cars = await safeCarStats(detector, cropped, log);
-        } catch (err) {
-            log(`  Car check failed: ${err.message}`);
-        }
+    const { score, cars, scenic, reason } = await judgeThumbnail(hq3, {
+        trackKey,
+        detector,
+        sceneScorer,
+        carLine,
+        force,
+        crop,
+        scoreThumb,
+        log,
+    });
+    if (!reason && scenic !== null) {
+        log(
+            `  YouTube's thumbnail has no cars but is a scenic shot (${scenic.toFixed(2)}): keeping it.`,
+        );
     }
-    // force: the person running the script disagrees with a pass.
-    const reason = thumbnailFailure(score, cars, carLine) ?? (force ? 'forced' : null);
-    if (!reason && !(archiveRoot && archiveAlways)) return { status: 'ok', score, cars };
+    if (!reason && !(archiveRoot && archiveAlways)) return { status: 'ok', score, cars, scenic };
 
     if (reason) {
         const carsNote = cars ? `, ${cars.count} ${cars.count === 1 ? 'car' : 'cars'}` : '';
@@ -599,24 +647,24 @@ export async function checkBroadcastThumbnail(
         archiveFrames(candidates, folder, makeSheet);
         log(`  Archived ${candidates.length} frames in ${path.relative(process.cwd(), folder)}/`);
     }
-    if (!reason) return { status: 'ok', score, cars };
-    if (candidates.length === 0) return { status: 'unfixed', reason, score, cars };
+    if (!reason) return { status: 'ok', score, cars, scenic };
+    if (candidates.length === 0) return { status: 'unfixed', reason, score, cars, scenic };
 
     const title = `${seasonId} R${roundNumber} ${trackKey.toLowerCase().replace(/_/g, '-')}`;
     const answer = await choose(candidates, { title, reason, tempDir: frameDir });
-    if (answer.kind === 'skip') return { status: 'skipped', reason, score, cars };
+    if (answer.kind === 'skip') return { status: 'skipped', reason, score, cars, scenic };
     if (answer.kind === 'keep') {
         addToKeepList(id, title, keepPath);
-        return { status: 'kept', reason, score, cars };
+        return { status: 'kept', reason, score, cars, scenic };
     }
     const picked =
         answer.kind === 'frame' ? candidates[answer.index] : autoPick(candidates, carLine);
-    if (!picked) return { status: 'unfixed', reason, score, cars };
+    if (!picked) return { status: 'unfixed', reason, score, cars, scenic };
 
     const name = thumbFileName(seasonId, roundNumber, trackKey);
     const dest = path.join(publicDir, 'custom-thumbs', name);
     mkdirSync(path.dirname(dest), { recursive: true });
     saveThumb(picked.file, dest);
     log(`  Using the frame at ${formatTime(picked.seconds)}.`);
-    return { status: 'fixed', reason, thumb: `/custom-thumbs/${name}`, score, cars };
+    return { status: 'fixed', reason, thumb: `/custom-thumbs/${name}`, score, cars, scenic };
 }
