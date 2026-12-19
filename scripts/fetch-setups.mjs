@@ -26,7 +26,7 @@ exitWithHelpIfAsked({
         },
         { flag: '--days=<n>', text: 'How far back to look (default 7).', example: '--days=14' },
         { flag: '--completions', text: 'Print every track folder name (for tab completion).' },
-        { flag: '--help, -h', text: 'Show this help.' },
+        { flag: 'help, --help, -h', text: 'Show this help.' },
     ],
     examples: [
         'npm run fetch-setups                  the weekly run: the last 7 days',

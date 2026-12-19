@@ -50,8 +50,12 @@ describe('helpAsked', () => {
         expect(helpAsked(['--help'])).toBe(true);
         expect(helpAsked(['--season', '26S4', '-h'])).toBe(true);
     });
+    it('spots a bare help, which npm passes on without --', () => {
+        expect(helpAsked(['help'])).toBe(true);
+    });
     it('is false otherwise', () => {
         expect(helpAsked(['--season', '26S4'])).toBe(false);
         expect(helpAsked([])).toBe(false);
+        expect(helpAsked(['barber'])).toBe(false);
     });
 });

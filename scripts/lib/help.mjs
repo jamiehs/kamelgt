@@ -1,12 +1,14 @@
 // --help for the npm scripts: each script describes its flags once, and this
 // prints them the same way everywhere.
 //
-// npm swallows --help itself, so it goes after the --:
+// npm keeps any --flag before its -- for itself, so --help and -h go after
+// it; a bare word passes straight through, so plain help works too:
+//   npm run fix-thumbnails help
 //   npm run fix-thumbnails -- --help
 
-/** True when the arguments ask for help (--help or -h). */
+/** True when the arguments ask for help: help, --help or -h. */
 export function helpAsked(argv) {
-    return argv.includes('--help') || argv.includes('-h');
+    return argv.some((a) => a === 'help' || a === '--help' || a === '-h');
 }
 
 /**

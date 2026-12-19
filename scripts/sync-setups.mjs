@@ -36,7 +36,7 @@ exitWithHelpIfAsked({
             text: "With <track>: the track-data export to use when the folder name doesn't match.",
             example: '--export=ROAD_ATLANTA',
         },
-        { flag: '--help, -h', text: 'Show this help.' },
+        { flag: 'help, --help, -h', text: 'Show this help.' },
     ],
     examples: ['npm run sync-setups', 'npm run sync-setups barber'],
 });

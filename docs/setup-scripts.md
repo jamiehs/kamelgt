@@ -7,7 +7,7 @@ Two scripts manage car setups: `fetch-setups` downloads files from Discord and `
 Every one of them lists its options with `--help` (after npm's `--`):
 
 ```bash
-npm run fix-thumbnails -- --help
+npm run fix-thumbnails help        # or: npm run fix-thumbnails -- --help
 ```
 
 ## fetch-setups

@@ -41,7 +41,7 @@ exitWithHelpIfAsked({
             text: 'Fill a round of this season instead of the current one.',
             example: '--season 26S4',
         },
-        { flag: '--help, -h', text: 'Show this help.' },
+        { flag: 'help, --help, -h', text: 'Show this help.' },
     ],
     examples: ['npm run add-broadcast', 'npm run add-broadcast -- --season 26S4'],
 });

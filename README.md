@@ -64,7 +64,7 @@ When YouTube's own thumbnail is a title card or shows no racing, a broadcast get
 The weekly upkeep is scripted. Every script that takes options explains them with `--help`, after npm's `--`:
 
 ```bash
-npm run fix-thumbnails -- --help
+npm run fix-thumbnails help        # or: npm run fix-thumbnails -- --help
 ```
 
 | Script                   | What it does                                                                                                                                                                                                               | When                                          |

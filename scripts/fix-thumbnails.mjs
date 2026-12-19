@@ -69,7 +69,7 @@ exitWithHelpIfAsked({
             example: '--cars lonely',
         },
         { flag: '--dry-run', text: 'List the failures, change nothing.' },
-        { flag: '--help, -h', text: 'Show this help.' },
+        { flag: 'help, --help, -h', text: 'Show this help.' },
     ],
     examples: [
         'npm run fix-thumbnails -- --dry-run',
