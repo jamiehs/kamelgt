@@ -445,7 +445,8 @@ export async function scoreCandidates(
 ) {
     const candidates = [];
     const bar = detector ? progress.bar('  Counting cars', frames.length) : quietProgress.bar();
-    for (const { file, seconds } of frames) {
+    for (const frame of frames) {
+        const { file, seconds } = frame;
         bar.tick();
         let frameScore;
         try {
@@ -460,7 +461,7 @@ export async function scoreCandidates(
             cars = await safeCarStats(detector, file, log);
             if (!cars) continue;
         }
-        candidates.push({ file, seconds, score: frameScore, cars });
+        candidates.push({ ...frame, score: frameScore, cars });
     }
     bar.done();
     return candidates;

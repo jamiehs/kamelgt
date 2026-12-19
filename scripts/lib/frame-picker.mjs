@@ -129,13 +129,29 @@ export function makeContactSheet(tiles, dest) {
     execFileSync('ffmpeg', sheetArgs(tiles, dest));
 }
 
-/** Contact-sheet tiles for candidates: numbered 1-N, with car counts when known. */
+/**
+ * Contact-sheet tiles for candidates: numbered 1-N, with car counts when
+ * known. When the candidates carry a row (the pace lap, then each burst),
+ * each row starts a new line of the sheet and a short row ends in gaps
+ * (null, drawn black), so a dropped frame doesn't shift the rows after it.
+ * The numbers count only real frames.
+ */
 export function sheetTiles(candidates) {
-    return candidates.map((c, i) => ({
+    const tiles = candidates.map((c, i) => ({
         file: c.file,
         label: String(i + 1),
         note: c.cars ? `${c.cars.count} ${c.cars.count === 1 ? 'car' : 'cars'}` : '',
     }));
+    if (!candidates.every((c) => typeof c.row === 'number')) return tiles;
+    const laidOut = [];
+    candidates.forEach((c, i) => {
+        if (i > 0 && c.row !== candidates[i - 1].row) {
+            while (laidOut.length % COLUMNS !== 0) laidOut.push(null);
+        }
+        laidOut.push(tiles[i]);
+    });
+    while (laidOut.length % COLUMNS !== 0) laidOut.push(null);
+    return laidOut;
 }
 
 function openInViewer(file) {

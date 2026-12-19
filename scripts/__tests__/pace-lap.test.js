@@ -115,6 +115,9 @@ describe('grabFromVideo', () => {
         expect(bursts[1] - bursts[0]).toBe(1);
         expect(bursts[3] - bursts[0]).toBe(3);
         expect(c[0].cars.fill).toBeCloseTo(0.019);
+        expect(c.map((x) => x.row)).toEqual([
+            0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3, 4, 4, 4, 4,
+        ]);
     });
 
     it('without a detector, takes the pace lap every 20 s', async () => {

@@ -215,17 +215,18 @@ export async function grabFromVideo(
         log(
             `  Pace lap: ${clock(lap.start)} to ${clock(lap.frames.at(-1).seconds)}, ${lap.frames.length} frames checked.`,
         );
-        pace = await paceRow(lap, { detector, log, progress });
+        pace = (await paceRow(lap, { detector, log, progress })).map((f) => ({ ...f, row: 0 }));
     } else {
         log('  Pace lap not found; showing race frames only.');
     }
     const times = burstTimes(middleOutTimes(t, duration, BURSTS, io.random));
     const bursts = [];
-    for (const s of times) {
+    for (const [i, s] of times.entries()) {
         try {
             bursts.push({
                 seconds: s,
                 file: io.extract(video, s, path.join(tempDir, `frame-${s}.jpg`)),
+                row: 1 + Math.floor(i / BURST_SIZE),
             });
         } catch (err) {
             log(`  frame at ${clock(s)}: ${shortError(err)}`);

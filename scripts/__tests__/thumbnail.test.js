@@ -463,6 +463,13 @@ describe('scoreCandidates', () => {
         expect(ticks).toEqual(['  Counting cars', '  Counting cars']);
     });
 
+    it("keeps each frame's row", async () => {
+        const kept = await scoreCandidates([{ file: 'a.jpg', seconds: 1, row: 2 }], {
+            score: () => ({ hue: 90, dominant: 0.2, border: 0.1, brightness: 0.5 }),
+        });
+        expect(kept[0].row).toBe(2);
+    });
+
     const RACING = { hue: 90, dominant: 0.2, border: 0.1, brightness: 0.5 };
     const frames = [
         { file: 'a.jpg', seconds: 1 },

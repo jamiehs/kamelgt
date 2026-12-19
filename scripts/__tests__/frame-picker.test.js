@@ -98,7 +98,10 @@ describe('autoPick', () => {
     });
 
     it('picks the most car fill when every frame has a fill', () => {
-        const f = (seconds, count, fill) => ({ ...c(seconds, count), cars: { ...c(seconds, count).cars, fill } });
+        const f = (seconds, count, fill) => ({
+            ...c(seconds, count),
+            cars: { ...c(seconds, count).cars, fill },
+        });
         expect(autoPick([f(100, 30, 0.003), f(200, 4, 0.05)], 'empty').seconds).toBe(200);
         expect(autoPick([f(100, 3, 0.05), f(200, 4, 0.05)], 'empty').seconds).toBe(100);
     });
@@ -123,6 +126,14 @@ describe('sheetArgs', () => {
         expect(args.at(-1)).toBe('/t/sheet.jpg');
     });
 
+    it('fills gaps inside the sheet with black tiles', () => {
+        const t = tiles(3);
+        const args = sheetArgs([t[0], null, t[1], t[2]], '/t/sheet.jpg');
+        const inputs = args.filter((a, i) => args[i - 1] === '-i');
+        expect(inputs[1].startsWith('color=black')).toBe(true);
+        expect(inputs[2]).toBe('/t/1.jpg');
+    });
+
     it('needs no filler for a full sheet', () => {
         const args = sheetArgs(tiles(12), '/t/sheet.jpg');
         expect(args.some((a) => a.startsWith('color=black'))).toBe(false);
@@ -131,6 +142,39 @@ describe('sheetArgs', () => {
 });
 
 describe('sheetTiles', () => {
+    it('keeps each row in its own line, padding short rows with gaps', () => {
+        const c = (file, row) => ({ file, row, cars: null });
+        // Row 0 lost a frame; row 2 is missing entirely; row 3 is full.
+        const tiles = sheetTiles([
+            c('p1', 0),
+            c('p2', 0),
+            c('p3', 0),
+            c('a1', 1),
+            c('a2', 1),
+            c('a3', 1),
+            c('a4', 1),
+            c('c1', 3),
+            c('c2', 3),
+            c('c3', 3),
+            c('c4', 3),
+        ]);
+        expect(tiles).toHaveLength(12);
+        expect(tiles[3]).toBeNull();
+        expect(tiles[4]).toEqual({ file: 'a1', label: '4', note: '' });
+        expect(tiles[8].label).toBe('8');
+    });
+
+    it('pads a short last row only when rows are known', () => {
+        const c = (file, row) => ({ file, row, cars: null });
+        expect(sheetTiles([c('a', 1), c('b', 1)])).toHaveLength(4);
+        expect(
+            sheetTiles([
+                { file: 'a', cars: null },
+                { file: 'b', cars: null },
+            ]),
+        ).toHaveLength(2);
+    });
+
     it('numbers the tiles and notes their car counts', () => {
         const stats = (count) => ({ count, largestShare: 0.1, largestCut: false });
         const tiles = sheetTiles([
