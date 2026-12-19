@@ -97,6 +97,12 @@ describe('autoPick', () => {
         expect(picked.seconds).toBe(200);
     });
 
+    it('picks the most car fill when every frame has a fill', () => {
+        const f = (seconds, count, fill) => ({ ...c(seconds, count), cars: { ...c(seconds, count).cars, fill } });
+        expect(autoPick([f(100, 30, 0.003), f(200, 4, 0.05)], 'empty').seconds).toBe(200);
+        expect(autoPick([f(100, 3, 0.05), f(200, 4, 0.05)], 'empty').seconds).toBe(100);
+    });
+
     it('gives null for no candidates', () => {
         expect(autoPick([], 'empty')).toBeNull();
     });

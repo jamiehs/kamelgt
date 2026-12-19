@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import path from 'path';
-import { countedCars, carStats, carFailure } from '../lib/car-count.mjs';
+import { countedCars, carStats, carFailure, carFill } from '../lib/car-count.mjs';
 
 const fixture = JSON.parse(
     readFileSync(
@@ -87,7 +87,7 @@ describe('carStats', () => {
     });
 
     it('gives zeros when there are no cars', () => {
-        expect(carStats([])).toEqual({ count: 0, largestShare: 0, largestCut: false });
+        expect(carStats([])).toEqual({ count: 0, largestShare: 0, largestCut: false, fill: 0 });
     });
 });
 
@@ -111,5 +111,26 @@ describe('carFailure', () => {
 
     it('never fails without stats (no detector)', () => {
         expect(carFailure(null, 'lonely')).toBeNull();
+    });
+});
+
+describe('carFill', () => {
+    it('fills with cars of at least 0.2 %, each capped at 2 %', () => {
+        // areas: 0.001 (ignored), 0.004, 0.04 (capped to 0.02)
+        const fill = carFill([
+            det('car', 0.9, 0.5, 0.5, 0.6, 0.51),
+            det('car', 0.9, 0.3, 0.3, 0.34, 0.4),
+            det('car', 0.9, 0.6, 0.6, 0.7, 1.0),
+        ]);
+        expect(fill).toBeCloseTo(0.024);
+    });
+
+    it('is 0 with no cars', () => {
+        expect(carFill([])).toBe(0);
+    });
+
+    it('is reported by carStats', () => {
+        expect(carStats([det('car', 0.9, 0.3, 0.3, 0.34, 0.4)]).fill).toBeCloseTo(0.004);
+        expect(carStats([]).fill).toBe(0);
     });
 });

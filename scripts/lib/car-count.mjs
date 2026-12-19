@@ -35,6 +35,12 @@ export const CUT_MARGIN = 0.01;
 // the highest counts are nearly all pace laps and starts.
 export const COUNT_CAP = 12;
 
+// Car fill: how much of the frame the cars fill. Cars under FILL_MIN are
+// specks (parked cars in an aerial shot of the car park); each car counts at
+// most FILL_CAP, so one close-up can't outrank a pack.
+export const FILL_MIN = 0.002;
+export const FILL_CAP = 0.02;
+
 function area(b) {
     const w = Math.min(1, b.xmax) - Math.max(0, b.xmin);
     const h = Math.min(1, b.ymax) - Math.max(0, b.ymin);
@@ -68,14 +74,22 @@ export function countedCars(detections) {
     return kept;
 }
 
+/** The share of the frame filled by visible cars (see FILL_MIN, FILL_CAP). */
+export function carFill(detections) {
+    return countedCars(detections)
+        .map((c) => area(c.box))
+        .filter((a) => a >= FILL_MIN)
+        .reduce((sum, a) => sum + Math.min(a, FILL_CAP), 0);
+}
+
 /**
- * @returns {{ count: number, largestShare: number, largestCut: boolean }}
+ * @returns {{ count: number, largestShare: number, largestCut: boolean, fill: number }}
  *   largestShare is the biggest car's share of the frame; largestCut says
  *   whether that car touches the frame edge.
  */
 export function carStats(detections) {
     const cars = countedCars(detections);
-    if (cars.length === 0) return { count: 0, largestShare: 0, largestCut: false };
+    if (cars.length === 0) return { count: 0, largestShare: 0, largestCut: false, fill: 0 };
     const largest = cars.reduce((a, b) => (area(b.box) > area(a.box) ? b : a));
     const { xmin, ymin, xmax, ymax } = largest.box;
     const largestCut =
@@ -83,7 +97,12 @@ export function carStats(detections) {
         ymin <= CUT_MARGIN ||
         xmax >= 1 - CUT_MARGIN ||
         ymax >= 1 - CUT_MARGIN;
-    return { count: cars.length, largestShare: area(largest.box), largestCut };
+    return {
+        count: cars.length,
+        largestShare: area(largest.box),
+        largestCut,
+        fill: carFill(detections),
+    };
 }
 
 /**

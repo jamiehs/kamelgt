@@ -62,7 +62,8 @@ export function parsePickAnswer(answer, tileCount) {
 
 /**
  * The automatic choice. With car counts: drop frames that fail the car check,
- * then the most cars (capped at COUNT_CAP) wins, ties going to the earliest.
+ * then the most car fill wins (or, without fills, the most cars capped at
+ * COUNT_CAP), ties going to the earliest.
  * Without: the median frame by time.
  * @returns {object | null} a candidate, or null when none will do.
  */
@@ -70,8 +71,9 @@ export function autoPick(candidates, carLine) {
     if (candidates.length === 0) return null;
     if (candidates.every((c) => c.cars)) {
         const ok = candidates.filter((c) => !carFailure(c.cars, carLine));
-        const capped = (c) => Math.min(c.cars.count, COUNT_CAP);
-        return ok.sort((a, b) => capped(b) - capped(a) || a.seconds - b.seconds)[0] ?? null;
+        const byFill = candidates.every((c) => typeof c.cars.fill === 'number');
+        const value = byFill ? (c) => c.cars.fill : (c) => Math.min(c.cars.count, COUNT_CAP);
+        return ok.sort((a, b) => value(b) - value(a) || a.seconds - b.seconds)[0] ?? null;
     }
     // The (lower) median time, so the earlier of two middle frames wins.
     const times = candidates.map((c) => c.seconds).sort((a, b) => a - b);
