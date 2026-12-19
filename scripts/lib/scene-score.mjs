@@ -94,8 +94,8 @@ export function createSceneScorer({
         async score(file, trackKey) {
             const classify = await classifierOnce();
             if (!classify) return null;
-            const { scenic, all } = sceneLabels(trackKey);
             try {
+                const { scenic, all } = sceneLabels(trackKey);
                 return scenicScore(await classify(file, all), scenic);
             } catch (err) {
                 log(`Scenic check failed: ${err.message}`);

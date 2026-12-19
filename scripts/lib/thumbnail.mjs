@@ -566,6 +566,14 @@ export async function judgeThumbnail(
 }
 
 /**
+ * What add-broadcast says when YouTube's thumbnail passes, or null for a
+ * scenic shot (checkBroadcastThumbnail has already said why it was kept).
+ */
+export function passMessage(result) {
+    return result.scenic === null ? '  It shows racing; keeping it.' : null;
+}
+
+/**
  * Checks YouTube's own thumbnail for a broadcast. If it fails (a title card,
  * or with a detector too few cars), grabs frames from the race and lets
  * `choose` decide: a frame, keep YouTube's, the automatic pick, or skip.

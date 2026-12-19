@@ -26,6 +26,7 @@ import {
     archiveFileName,
     checkBroadcastThumbnail,
     judgeThumbnail,
+    passMessage,
     startSecondsFromUrl,
     thumbFileName,
     SAMPLE_WIDTH,
@@ -689,5 +690,14 @@ describe('thumbnailTargets', () => {
     it('leaves out kept videos', () => {
         const keep = new Set(['video000001']);
         expect(names(thumbnailTargets(blocks, { seasonId: '25S4', keep }))).toEqual(['25S4 R4']);
+    });
+});
+
+describe('passMessage', () => {
+    it('says a passing thumbnail shows racing', () => {
+        expect(passMessage({ status: 'ok', scenic: null })).toBe('  It shows racing; keeping it.');
+    });
+    it('says nothing more for a scenic shot, which the check already announced', () => {
+        expect(passMessage({ status: 'ok', scenic: 0.96 })).toBeNull();
     });
 });

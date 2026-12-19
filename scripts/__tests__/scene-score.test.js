@@ -99,6 +99,13 @@ describe('createSceneScorer', () => {
         expect(log).toHaveBeenCalledTimes(1);
     });
 
+    it('gives null, not an error, for a broadcast with no track', async () => {
+        const log = vi.fn();
+        const scorer = createSceneScorer({ load: async () => fakeClassifier(), log });
+        expect(await scorer.score('a.jpg', null)).toBeNull();
+        expect(log).toHaveBeenCalledTimes(1);
+    });
+
     it('says when it starts loading, once', async () => {
         const onLoadStart = vi.fn();
         const scorer = createSceneScorer({ load: async () => fakeClassifier(), onLoadStart });

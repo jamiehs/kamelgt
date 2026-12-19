@@ -17,6 +17,7 @@ import {
 import {
     checkFfmpegAvailable,
     checkBroadcastThumbnail,
+    passMessage,
     ARCHIVE_DIR,
     shortError,
 } from './lib/thumbnail.mjs';
@@ -102,7 +103,8 @@ async function fixThumbnail(content, block, roundNumber, url) {
             log: progress.log,
         });
         if (result.status === 'ok') {
-            console.log('  It shows racing; keeping it.');
+            const message = passMessage(result);
+            if (message) console.log(message);
             return content;
         }
         if (result.status === 'unfixed') {
