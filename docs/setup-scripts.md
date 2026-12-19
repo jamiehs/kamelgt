@@ -185,8 +185,11 @@ search support, not the official Data API.
   cars fill the most of the picture, at least 20 seconds apart (parked cars
   in aerial shots are too small to count). Then 4 bursts of 4 frames, a
   second apart, from the middle of the race. Without the pace lap, the sheet
-  has the 16 race frames only. Each row keeps its own line: a frame dropped
-  as a title card leaves a black gap, and the numbers skip it.
+  has the 16 race frames only. A burst that would start on a title card
+  moves 60 s later, then 60 s earlier, then 120 s either way (staying in its
+  part of the race); if every try is a card, its row is left out. Each row
+  keeps its own line: a frame dropped as a title card leaves a black gap, and
+  the numbers skip it.
 - **Frame archive:** every new broadcast gets these frames saved in
   `thumbnail-archive/` (below), pass or fail.
 
