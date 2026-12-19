@@ -645,6 +645,9 @@ export async function checkBroadcastThumbnail(
     const frameDir = path.join(tempDir, `${id}-frames`);
     mkdirSync(frameDir, { recursive: true });
     const candidates = await grab(videoUrl, frameDir, {
+        seasonId,
+        roundNumber,
+        trackKey,
         detector: carLine === 'off' ? null : detector,
         log,
         progress,

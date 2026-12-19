@@ -197,6 +197,20 @@ describe('checkBroadcastThumbnail', () => {
     }
     const thumbPath = (root) => path.join(root, 'public/custom-thumbs/26s4-r10-road-america.jpg');
 
+    it('passes the round to the grabber', async () => {
+        const { options, grab } = setup();
+        await checkBroadcastThumbnail(URL, { ...options, choose: async () => ({ kind: 'skip' }) });
+        expect(grab).toHaveBeenCalledWith(
+            URL,
+            expect.any(String),
+            expect.objectContaining({
+                seasonId: '26S4',
+                roundNumber: 10,
+                trackKey: 'ROAD_AMERICA',
+            }),
+        );
+    });
+
     it('keeps a thumbnail that passes without grabbing frames', async () => {
         const { options, grab } = setup({ score: RACING });
         const result = await checkBroadcastThumbnail(URL, options);
