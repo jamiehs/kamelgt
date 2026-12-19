@@ -256,3 +256,22 @@ thumbnail-archive/26S4/r10-road-america/
 Title cards are left out. Sort by name, descending, to see the busiest frames
 first: handy for a fundraiser header image. Re-running replaces that
 broadcast's folder. Expect a few MB per broadcast.
+
+### When YouTube blocks downloads
+
+After heavy use, YouTube sometimes refuses video streams (HTTP 403, or yt-dlp
+reporting that only images are available). The scripts retry with a fresh
+link, and on the last try step down to the `mweb` client at 360p: plenty for
+the 640-wide site thumbnail, smaller frames in the archive.
+
+`mweb` needs a "proof of origin" (PO) token. The
+[bgutil-ytdlp-pot-provider](https://github.com/Brainicism/bgutil-ytdlp-pot-provider)
+add-on makes one locally, with no sign-in:
+
+- the yt-dlp plugin: `bgutil-ytdlp-pot-provider.zip` from its releases, in
+  `~/.config/yt-dlp/plugins/`;
+- the token generator: the repo cloned to `~/bgutil-ytdlp-pot-provider`,
+  then `npm ci && npx tsc` in its `server/` folder (about 175 MB).
+
+`yt-dlp -v <video URL>` lists `bgutil` under "PO Token Providers" when it is
+installed. Keep yt-dlp current (`brew upgrade yt-dlp`): YouTube changes often.

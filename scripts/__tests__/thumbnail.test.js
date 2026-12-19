@@ -497,6 +497,36 @@ describe('grabFrames progress', () => {
     });
 });
 
+describe('grabFrames fallback', () => {
+    it('tells getStream which attempt it is, so the last can step down', async () => {
+        const attempts = [];
+        await grabFrames([10], {
+            getStream: async (attempt) => {
+                attempts.push(attempt);
+                return `url${attempt}`;
+            },
+            grabOne: async (stream) => {
+                if (stream !== 'url2') throw new Error('403 Forbidden');
+                return 'f.jpg';
+            },
+            wait: async () => {},
+        });
+        expect(attempts).toEqual([0, 1, 2]);
+    });
+
+    it('counts a refused stream lookup as a failed attempt, not the end', async () => {
+        const frames = await grabFrames([10, 20], {
+            getStream: async (attempt) => {
+                if (attempt === 0) throw new Error('Requested format is not available');
+                return 'url';
+            },
+            grabOne: async (stream, seconds) => `${seconds}.jpg`,
+            wait: async () => {},
+        });
+        expect(frames.map((f) => f.seconds)).toEqual([10, 20]);
+    });
+});
+
 describe('shortError', () => {
     it('keeps the last line of ffmpeg output, without stream URLs', () => {
         const err = {
@@ -516,6 +546,15 @@ describe('shortError', () => {
 });
 
 describe('streamInfoArgs', () => {
+    it('can ask as the fallback client', () => {
+        const args = streamInfoArgs('https://youtu.be/abcdefghijk', 'mweb');
+        expect(args[args.indexOf('--extractor-args') + 1]).toBe('youtube:player_client=mweb');
+    });
+
+    it('leaves the client to yt-dlp by default', () => {
+        expect(streamInfoArgs('https://youtu.be/abcdefghijk')).not.toContain('--extractor-args');
+    });
+
     it('asks for a direct file, never an HLS playlist that must be read from the start', () => {
         // An m3u8 stream can't be seeked by byte range: a frame 43 minutes
         // in meant downloading 43 minutes of 1440p video.

@@ -217,10 +217,16 @@ export async function downloadYouTubeThumb(videoId, dest) {
  * for ffmpeg to seek in, and
  * the video's length in seconds (null when YouTube doesn't say).
  */
-export function streamInfoArgs(videoUrl) {
+// When YouTube refuses the normal client, ask as this one: with the PO-token
+// add-on (see docs/setup-scripts.md) it still gets a stream, at 360p. Fine
+// for a 640-wide site thumbnail; the archive just gets smaller frames.
+export const FALLBACK_CLIENT = 'mweb';
+
+export function streamInfoArgs(videoUrl, client = null) {
     return [
         '--quiet',
         '--no-warnings',
+        ...(client ? ['--extractor-args', `youtube:player_client=${client}`] : []),
         // Only a direct file: ffmpeg seeks in it with HTTP range requests. An
         // HLS playlist (m3u8, what "best" can be at 1440p) can't be seeked,
         // so a frame 40 minutes in meant downloading 40 minutes of video.
@@ -234,8 +240,8 @@ export function streamInfoArgs(videoUrl) {
     ];
 }
 
-export function streamInfo(videoUrl) {
-    const out = execFileSync('yt-dlp', streamInfoArgs(videoUrl), { encoding: 'utf8' });
+export function streamInfo(videoUrl, client = null) {
+    const out = execFileSync('yt-dlp', streamInfoArgs(videoUrl, client), { encoding: 'utf8' });
     const [durationLine, stream] = out.trim().split('\n');
     const duration = Number(durationLine);
     return { stream, duration: Number.isFinite(duration) && duration > 0 ? duration : null };
@@ -329,7 +335,13 @@ export async function grabFrames(
             log(`  ${todo.length} frames failed; retrying with a fresh stream URL in 5 s...`);
             await wait();
         }
-        const stream = await getStream();
+        let stream;
+        try {
+            stream = await getStream(attempt);
+        } catch (err) {
+            log(`  ${shortError(err)}`);
+            continue;
+        }
         const failed = [];
         let lastError = '';
         for (let i = 0; i < todo.length; i += PARALLEL_GRABS) {
@@ -363,21 +375,29 @@ export async function grabCandidates(
     { detector = null, log = () => {}, progress = quietProgress, signal } = {},
 ) {
     const finding = progress.step('  Finding the video stream');
-    const first = streamInfo(videoUrl);
-    finding.done();
+    let first;
+    try {
+        first = streamInfo(videoUrl);
+        finding.done();
+    } catch {
+        first = streamInfo(videoUrl, FALLBACK_CLIENT);
+        finding.done('refused; using a lower-quality stream');
+    }
     const times = middleOutTimes(startSecondsFromUrl(videoUrl), first.duration);
     log(
         `  Grabbing ${times.length} frames from ${formatTime(times[0])} to ${formatTime(times.at(-1))}...`,
     );
-    let fresh = false;
+    const retries = 2;
     const frames = await grabFrames(times, {
-        getStream: async () => {
-            if (!fresh) {
-                fresh = true;
-                return first.stream;
-            }
-            return streamInfo(videoUrl).stream;
+        // First the stream already found, then a fresh one; the last try
+        // steps down to the fallback client, in case YouTube is blocking.
+        getStream: async (attempt) => {
+            if (attempt === 0) return first.stream;
+            if (attempt < retries) return streamInfo(videoUrl).stream;
+            log('  Trying a lower-quality stream...');
+            return streamInfo(videoUrl, FALLBACK_CLIENT).stream;
         },
+        retries,
         grabOne: async (stream, seconds, grabSignal) => {
             const file = path.join(tempDir, `frame-${seconds}.jpg`);
             await execFileAsync('ffmpeg', grabArgs(stream, seconds, file), {
