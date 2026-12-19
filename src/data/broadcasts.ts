@@ -2224,6 +2224,8 @@ const broadcasts: any[] = [
         youTube: [
             {
                 ...tracks.VIR,
+                url: 'https://youtu.be/U0JxPVmlJPk?t=481',
+                thumb: '/custom-thumbs/27s1-r1-vir.jpg',
             },
             {
                 ...tracks.BRANDS_HATCH,
