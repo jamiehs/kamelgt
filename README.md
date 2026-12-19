@@ -2,17 +2,29 @@
 
 This site is the official website of the iRacing _IMSA Vintage Series_/_Kamel GT Championship_ community at the [VCR Discord server](https://discord.gg/6arPQbNMbt). We race the "low-participation" iRacing series by the same name and the purpose of this site is to reduce friction for newcomers to the series. This site hosts the community organized race times, car setups, tips, tricks, and past broadcasts.
 
-## Development Info
+## Development
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app). Having said that, since CRA is essentially dying, we will need to either eject or transition to another build process at some point in the near future.
+The site is React and TypeScript with SCSS, built with [Vite](https://vite.dev) and tested with [Vitest](https://vitest.dev). It needs [Node.js](https://nodejs.org/en) 20 or newer (the deploy builds on 20).
 
-The project currently uses SCSS, TypeScript, and React
+| Command          | What it does                                                                                                                                              |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm install`    | Installs the dependencies, and a git hook that refuses commits with syntax errors in `src/data/` (a bad data file means a blank page, not a build error). |
+| `npm start`      | Runs the dev server.                                                                                                                                      |
+| `npm test`       | Runs the tests and watches for changes (`npx vitest run` runs them once).                                                                                 |
+| `npm run build`  | Builds the site into `build/`.                                                                                                                            |
+| `npm run serve`  | Builds, zips the setups and serves the result locally, as it will be deployed.                                                                            |
+| `npm run format` | Formats everything with Prettier.                                                                                                                         |
 
-Assuming you have [Node.js](https://nodejs.org/en) `16.x.x` or greater installed, after cloning the project directory, you can run:
+**Deploying:** every push to `master` deploys. A GitHub Actions workflow builds the site, zips the Audi and Nissan setups for download, and publishes `build/` to GitHub Pages.
 
-`npm install` to install the dependencies
+### Dev query parameters
 
-`npm start` to run the dev server
+These only work under `npm start`; production ignores them.
+
+| Parameter          | Example            | Effect                                                                                                                                |
+| ------------------ | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `?date=YYYY-MM-DD` | `?date=2026-05-05` | Overrides "today's date" used for week calculations. Useful for testing how the setups page looks mid-season or at season boundaries. |
+| `?all_setups`      | `?all_setups`      | Shows all past rounds plus up to 13 upcoming rounds, instead of the default 3. Useful for reviewing the full season layout.           |
 
 ## Project Structure
 
@@ -23,36 +35,61 @@ Timeslots use the `Timeslot` component and render a localized, time-zone accurat
 In `App.tsx` the timeslots are defined as follows:
 
 ```jsx
-<Timeslot label="Label" dayIndex={3} time="19:00" entries={56} gtoSof={2975} gtpSof={3197}>
+<Timeslot label="Tuesday Night Race" dayIndex={2} time="19:00" regularity="Steady Participation">
     <p>Description</p>
 </Timeslot>
 ```
 
+`entries`, `gtoSof`, `gtpSof` and `highlight` are optional too.
+
 ### Data Sources
 
-The main two data sources of the project are the `season-setups.js` and `broadcasts.js` files. They both depend on the `track-data.js` files and these track names are spread into the broadcasts for titling, and the `alternateTitle` property is used for easier searching; a user can search for either "Nürburgring" or "Nurburgring" and they will both yield results, for example.
+Everything the site shows comes from `src/data/`:
 
-#### Season Setups
+- **`track-data.js`**: every track, with its name, layout and setups. The other two files spread these in for their titles. The Broadcasts search reads `alternateTitle` and `aliases` as well as the title, so "Nürburgring" and "Nurburgring" both find the same broadcasts. (Filename shorthands for setups go in `abbreviations`, which the search ignores.)
+- **`season-setups.ts`**: the current season only. Each round has some basic info, a setups array for each car and, optionally, notes (long race, you'll need to pit, etc.).
+- **`broadcasts.ts`**: every season's rounds, linked to GSRC's YouTube broadcasts.
+- **`track-nicknames.txt`**: other names people use for tracks. Nothing reads it; check it when adding a track, and put the names that help searching in that track's `aliases`.
 
-The `season-setups.js` file is a simple data structure of the races for the current season only, as some basic round info and two arrays of setups for the cars. Optionally&mdash;these may include an array of notes (long race, you'll need to pit, etc.)
+**Each new season** needs only two files updated: `season-setups.ts` and `broadcasts.ts`.
 
-#### Setup Scripts
+### Broadcasts
 
-Two scripts manage car setups — see **[docs/setup-scripts.md](docs/setup-scripts.md)** for full documentation.
+We host a searchable list of broadcasts going back several years where each `Broadcast` item is linked to YouTube and shows the video's thumbnail. This is a feature that no one asked for, but has proven to be useful for asking questions like "how often do we race at Suzuka" or "when last have we done an alternate layout at Mid-Ohio?" This file may ultimately become a good source of other historic data if we keep adding broadcasts and detail to it.
 
-`npm run fetch-setups` downloads `.sto` attachments from `#audi-setups` and `#nissan-setups`, fuzzy-matches each file to the correct track folder, and chains into `sync-setups` automatically. Run it on Tuesday after race day.
+When YouTube's own thumbnail is a title card or shows no racing, a broadcast gets a `thumb:` of its own, a frame from the race saved in `public/custom-thumbs/` (see `fix-thumbnails` below).
 
-## Dev Query Parameters
+## Maintenance Scripts
 
-These query parameters are only active when running `npm start` (dev mode). They have no effect in production.
+The weekly upkeep is scripted. Every script that takes options explains them with `--help`, after npm's `--`:
 
-| Parameter | Example | Effect |
-|---|---|---|
-| `?date=YYYY-MM-DD` | `?date=2026-05-05` | Overrides "today's date" used for week calculations. Useful for testing how the setups page looks mid-season or at season boundaries. |
-| `?all_setups` | `?all_setups` | Shows all past rounds plus up to 13 upcoming rounds, instead of the default 3. Useful for reviewing the full season layout. |
+```bash
+npm run fix-thumbnails -- --help
+```
 
-`npm run sync-setups` registers files that are already on disk into `track-data.js`. Detects new untracked files via git, pairs qual/race siblings, shows a preview, and prompts for confirmation before writing anything.
+| Script                   | What it does                                                                                                                                                                                                               | When                                          |
+| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `npm run fetch-setups`   | Downloads the `.sto` setups posted in `#audi-setups` and `#nissan-setups` on Discord, works out each one's track and car, files them under `public/setups/`, then runs `sync-setups`.                                      | Tuesday, after race day                       |
+| `npm run sync-setups`    | Registers setup files already on disk in `track-data.js`: finds new files with git, pairs qual and race setups, shows a preview and asks before writing.                                                                   | Run by `fetch-setups`; by hand for a backfill |
+| `npm run add-broadcast`  | Finds the current season's next round without a video, searches YouTube for GSRC's broadcast and writes the URL into `broadcasts.ts`. A stream that hasn't aired yet is left for later. Then checks the thumbnail (below). | After each race airs                          |
+| `npm run fix-thumbnails` | Finds broadcasts whose YouTube thumbnail is a title card or shows no cars, and replaces each with a frame from the race.                                                                                                   | Now and then, or with `--season`              |
+| `npm run setup-vision`   | Optional: installs the car detector the thumbnail checks use.                                                                                                                                                              | Once                                          |
 
-#### Broadcasts
+Full details, including what each script asks and what to watch out for: **[docs/setup-scripts.md](docs/setup-scripts.md)**.
 
-We host a searchable list of broadcasts going back several years where each `Broadcast` item is linked to YouTube and automatically sources the thumbnail for that video. This is a feature that no one asked for, but has proven to be useful for asking questions like "how often do we race at Suzuka" or "when last have we done an alternate layout at Mid-Ohio?" This file may ultimately become a good source of other historic data if we keep adding broadcasts and detail to it.
+### Setups
+
+`fetch-setups` reads the filename conventions of the regular setup authors to place each file, and asks when it can't tell. To backfill one track from two years of history, name it: `npm run fetch-setups barber`. Discord access comes from a `.env` file; copy `.env.example` to get started.
+
+### Broadcast thumbnails
+
+`add-broadcast` and `fix-thumbnails` share the thumbnail check:
+
+- **Title cards:** a frame that is one vivid colour edge to edge (GSRC's red "starting grid" cards) fails. This is plain colour arithmetic with ffmpeg.
+- **No cars:** with the optional car detector (`npm run setup-vision`: about 480 MB, git-ignored, never installed by the deploy), a frame with no cars fails too: commentator webcams, empty track, white grid cards. Without the detector, the scripts say so and check title cards only.
+- **Picking a replacement:** for a failure, the script grabs 12 frames spread over the middle of the race and shows them on a numbered contact sheet. Pick a number, `d` to keep YouTube's (remembered in `scripts/data/thumbnail-keep.json`), `a` to let it choose the frame with the most cars, or `s` to skip. Progress bars show each step.
+- **One broadcast at a time:** `fix-thumbnails -- --pick --season 25S4 --round 4`, plus `--force` when the check passed but you disagree (the detector once took flags on poles for a boat).
+
+**The frame archive:** every frame grabbed is also kept at full resolution (up to 2560x1440) in `thumbnail-archive/<season>/<round>/`, named by car count so the busiest sort first, with a contact sheet. It is git-ignored: a ready supply of header images for the quarterly fundraiser.
+
+The scripts need [`yt-dlp`](https://github.com/yt-dlp/yt-dlp) and `ffmpeg` (`brew install yt-dlp ffmpeg`); keep yt-dlp up to date. When YouTube blocks downloads after heavy use, they retry and step down to a lower-quality stream; see [docs/setup-scripts.md](docs/setup-scripts.md#when-youtube-blocks-downloads) for the optional add-on that helps.

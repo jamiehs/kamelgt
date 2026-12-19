@@ -41,10 +41,10 @@ Scans up to 2 years of history in both channels and downloads only files that au
 The rules live in `scripts/lib/resolve-attachment.mjs`. Filenames are typed by tired racers (sometimes in VR), so they are rarely clean. Each attachment goes through these stages:
 
 1. **Filename** — the name is split into tokens (`maf_donington_26s2_r2.sto` → `maf`, `donington`, `26s2`, `r2`). Qual/race markers, car words (`audi`, `ngtp`, `nzxt`…) and layout or filler words (`national`, `full`, `classic`, `tire`…) are never treated as track names.
-   - Neighbouring tokens are also tried joined, as exact names only: `Road_Atlanta` → "roadatlanta", `atlanta-roval` → "atlantaroval".
-   - A token **names** a track when it exactly matches a title, alias, abbreviation, folder or whole word (`RAtlanta`, `WG`, `MIA`). If exactly one track is named, that's the answer.
-   - **If two tracks are named, neither is taken.** Racers often build a setup from last week's track and append the new track's name (`Lgo26S3_WG_Classic_Boot_Q41_Turned_BW_Daytona_Q.sto`), so the first name is often the wrong one.
-   - If nothing is named exactly, the first token with a single fuzzy match wins (e.g. `Portlmao` → Algarve).
+    - Neighbouring tokens are also tried joined, as exact names only: `Road_Atlanta` → "roadatlanta", `atlanta-roval` → "atlantaroval".
+    - A token **names** a track when it exactly matches a title, alias, abbreviation, folder or whole word (`RAtlanta`, `WG`, `MIA`). If exactly one track is named, that's the answer.
+    - **If two tracks are named, neither is taken.** Racers often build a setup from last week's track and append the new track's name (`Lgo26S3_WG_Classic_Boot_Q41_Turned_BW_Daytona_Q.sto`), so the first name is often the wrong one.
+    - If nothing is named exactly, the first token with a single fuzzy match wins (e.g. `Portlmao` → Algarve).
 2. **Message text** — used when the filename named nothing. When the filename named two tracks, the message only decides if it mentions exactly one of them ("Donington set with spa gears" mentions both, so it doesn't).
 3. **Season schedule** — if still undecided, the track raced the week the file was posted, or the week after, wins if exactly one candidate is on it. The current season comes from `season-setups.ts` and past seasons from `broadcasts.ts` (each season's `startDate` plus one week per listed track), so backfills of old seasons get the same help. This settles retitled setups (`maf_mosport_26s4_q0_zolder`) and layouts a filename can't tell apart (`Silverstone_Hist`, `MexicoH`, `Oulton_NoCh`). A week only counts as "this week" for up to two weeks after it starts, which covers a season's off week 13.
 4. **Interactive** — if still unresolved, the script prints the filename and message excerpt and prompts you to type a track name. Tab completion is available over all known folder names. Press Enter to skip the file. Skipped silently in single-track mode.
@@ -215,11 +215,11 @@ scripts print one line saying the car check was skipped and carry on.
 
 `--cars` chooses how strict it is:
 
-| Flag | Fails |
-|---|---|
-| `--cars empty` (default) | no cars at all |
-| `--cars lonely` | one car or none |
-| `--cars off` | title cards only |
+| Flag                     | Fails            |
+| ------------------------ | ---------------- |
+| `--cars empty` (default) | no cars at all   |
+| `--cars lonely`          | one car or none  |
+| `--cars off`             | title cards only |
 
 ### Picking a replacement
 
