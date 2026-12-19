@@ -6,9 +6,15 @@
 //
 // Measured on 44 no-car frames marked by Jamie (working-data/vision-lab/scenic):
 // AUC 0.96 with the track's name as a bonus label; at 0.85 no webcam (max
-// 0.01) or results table (max 0.16) comes near passing.
+// 0.01) or results table (max 0.18) comes near passing.
 
+import { existsSync } from 'fs';
+import { fileURLToPath, pathToFileURL } from 'url';
+import path from 'path';
 import * as trackData from '../../src/data/track-data.js';
+
+const DEFAULT_VISION_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../vision');
+const MODEL = 'Xenova/clip-vit-base-patch32';
 
 export const SCENIC_LINE = 0.85;
 
@@ -44,4 +50,52 @@ export function sceneLabels(trackKey, tracks = trackData) {
 /** How much of CLIP's verdict went to the scenic labels, 0 to 1. */
 export function scenicScore(output, scenic) {
     return output.filter((o) => scenic.includes(o.label)).reduce((sum, o) => sum + o.score, 0);
+}
+
+/**
+ * Loads CLIP from the vision package (downloaded on first use, about 150 MB,
+ * into scripts/vision/models). null when the package is not installed.
+ */
+async function loadClip(visionDir) {
+    if (!existsSync(path.join(visionDir, 'node_modules/@huggingface/transformers'))) return null;
+    const { pipeline, env } = await import(pathToFileURL(path.join(visionDir, 'index.mjs')).href);
+    env.cacheDir = path.join(visionDir, 'models');
+    return pipeline('zero-shot-image-classification', MODEL, { dtype: 'q8' });
+}
+
+/**
+ * A scenic scorer that loads CLIP only when first asked, since most runs
+ * never need it. score() gives null when CLIP is missing, failed to load
+ * (said once) or failed on that image (said each time); the frame then
+ * simply isn't rescued.
+ * @returns {{ score(file: string, trackKey: string): Promise<number | null> }}
+ */
+export function createSceneScorer({
+    visionDir = DEFAULT_VISION_DIR,
+    log = console.warn,
+    load = () => loadClip(visionDir),
+} = {}) {
+    let classifier;
+    const classifierOnce = () => {
+        classifier ??= Promise.resolve()
+            .then(load)
+            .catch((err) => {
+                log(`Scenic check unavailable, CLIP failed to load: ${err.message}`);
+                return null;
+            });
+        return classifier;
+    };
+    return {
+        async score(file, trackKey) {
+            const classify = await classifierOnce();
+            if (!classify) return null;
+            const { scenic, all } = sceneLabels(trackKey);
+            try {
+                return scenicScore(await classify(file, all), scenic);
+            } catch (err) {
+                log(`Scenic check failed: ${err.message}`);
+                return null;
+            }
+        },
+    };
 }

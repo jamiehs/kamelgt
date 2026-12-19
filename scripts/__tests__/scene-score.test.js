@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import {
     SCENIC_LINE,
     SCENIC_LABELS,
@@ -7,6 +7,7 @@ import {
     signName,
     sceneLabels,
     scenicScore,
+    createSceneScorer,
 } from '../lib/scene-score.mjs';
 
 describe('signName', () => {
@@ -45,5 +46,62 @@ describe('scenicScore', () => {
     });
     it('passes at 0.85', () => {
         expect(SCENIC_LINE).toBe(0.85);
+    });
+});
+
+describe('createSceneScorer', () => {
+    const OUTPUT = [
+        { label: 'a scenic view of a race track', score: 0.6 },
+        { label: 'a sign that says SEBRING', score: 0.3 },
+        { label: 'a person on a webcam', score: 0.1 },
+    ];
+    const fakeClassifier = () => vi.fn(async () => OUTPUT);
+
+    it('does not load CLIP until something is scored', () => {
+        const load = vi.fn();
+        createSceneScorer({ load });
+        expect(load).not.toHaveBeenCalled();
+    });
+
+    it("loads CLIP once and scores with the round's labels", async () => {
+        const classify = fakeClassifier();
+        const load = vi.fn(async () => classify);
+        const scorer = createSceneScorer({ load });
+        expect(await scorer.score('a.jpg', 'SEBRING')).toBeCloseTo(0.9);
+        await scorer.score('b.jpg', 'SEBRING');
+        expect(load).toHaveBeenCalledTimes(1);
+        expect(classify).toHaveBeenCalledWith('a.jpg', sceneLabels('SEBRING').all);
+    });
+
+    it('gives null, and says so once, when CLIP fails to load', async () => {
+        const log = vi.fn();
+        const scorer = createSceneScorer({
+            load: async () => Promise.reject(new Error('offline')),
+            log,
+        });
+        expect(await scorer.score('a.jpg', 'SEBRING')).toBeNull();
+        expect(await scorer.score('b.jpg', 'SEBRING')).toBeNull();
+        expect(log).toHaveBeenCalledTimes(1);
+        expect(log.mock.calls[0][0]).toContain('Scenic check unavailable');
+        expect(log.mock.calls[0][0]).toContain('offline');
+    });
+
+    it('gives null for one image CLIP fails on, and goes on', async () => {
+        const log = vi.fn();
+        const classify = vi
+            .fn()
+            .mockRejectedValueOnce(new Error('bad jpeg'))
+            .mockResolvedValueOnce(OUTPUT);
+        const scorer = createSceneScorer({ load: async () => classify, log });
+        expect(await scorer.score('a.jpg', 'SEBRING')).toBeNull();
+        expect(await scorer.score('b.jpg', 'SEBRING')).toBeCloseTo(0.9);
+        expect(log).toHaveBeenCalledTimes(1);
+    });
+
+    it('gives null quietly when the vision package is not installed', async () => {
+        const log = vi.fn();
+        const scorer = createSceneScorer({ load: async () => null, log });
+        expect(await scorer.score('a.jpg', 'SEBRING')).toBeNull();
+        expect(log).not.toHaveBeenCalled();
     });
 });
