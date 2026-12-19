@@ -173,9 +173,21 @@ search support, not the official Data API.
 - **Thumbnail:** after writing the URL, the script checks YouTube's
   thumbnail for the new broadcast, as `fix-thumbnails` does (below). If it
   fails, you'll get a contact sheet of frames to pick from.
-- **Frame archive:** every new broadcast also gets 12 full-resolution race
-  frames saved in `thumbnail-archive/` (below), pass or fail. That adds about
-  a minute to the run.
+- **The race video:** the script downloads the broadcast at 720p (video
+  only, 330-800 MB, 1½-4 minutes) to `working-data/videos/`, named like
+  `26s4-r10-road-america.mp4`. A video that is already there is reused.
+  Nothing deletes these; clear the folder whenever you like. If the download
+  fails (YouTube blocking, say), the script streams 12 frames as
+  `fix-thumbnails` does.
+- **Frames from the video:** up to 20, in rows of 4. The first row is the
+  pace lap: the script finds where the red "Starting grid" cards end, follows
+  the pace lap until the timing tower appears, and keeps the 4 frames where
+  cars fill the most of the picture, at least 20 seconds apart (parked cars
+  in aerial shots are too small to count). Then 4 bursts of 4 frames, a
+  second apart, from the middle of the race. Without the pace lap, the sheet
+  has the 16 race frames only.
+- **Frame archive:** every new broadcast gets these frames saved in
+  `thumbnail-archive/` (below), pass or fail.
 
 ---
 
@@ -258,8 +270,8 @@ Pick 1-12, d = keep YouTube's, a = auto, s = skip:
   the broadcast in `src/data/broadcasts.ts`.
 - **d:** keep YouTube's thumbnail. The video is added to
   `scripts/data/thumbnail-keep.json`, so later runs leave it alone.
-- **a:** the automatic pick: the frame with the most cars (counts above 12
-  treated as equal, earliest wins), or, without the detector, the middle one.
+- **a:** the automatic pick: the frame where cars fill the most of the
+  picture (earliest wins a tie), or, without the detector, the middle one.
 - **s:** do nothing; the next run asks again.
 
 Without `--pick`, or with no terminal to ask in, every failure gets the

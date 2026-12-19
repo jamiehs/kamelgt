@@ -25,6 +25,7 @@ import { loadCarDetectorShowing } from './lib/car-detector.mjs';
 import { createSceneScorerShowing } from './lib/scene-score.mjs';
 import { createProgress, cleanUpOnCancel } from './lib/progress.mjs';
 import { interactiveChooser, autoChooser } from './lib/frame-picker.mjs';
+import { grabFromVideo } from './lib/pace-lap.mjs';
 import { checkYtDlpAvailable, searchYouTube, hasAired } from './lib/yt-search.mjs';
 import { prompt } from './lib/prompt.mjs';
 import { exitWithHelpIfAsked } from './lib/help.mjs';
@@ -36,7 +37,9 @@ exitWithHelpIfAsked({
         "Finds the current season's next round without a video in src/data/broadcasts.ts, searches\n" +
         "YouTube for GSRC's broadcast of it and writes the URL (with a ?t= start time). A stream that\n" +
         "hasn't aired yet is skipped. Then checks the thumbnail like fix-thumbnails (a scenic shot is\n" +
-        'kept) and archives 12 full-size frames in thumbnail-archive/. Needs yt-dlp and ffmpeg.',
+        'kept). Downloads the race at 720p to working-data/videos/ (kept for re-runs) and archives\n' +
+        'up to 20 frames in thumbnail-archive/: 4 from the pace lap, then 4 bursts from the race.\n' +
+        'If the download fails, it streams 12 frames instead. Needs yt-dlp and ffmpeg.',
     options: [
         {
             flag: '--season <id>',
@@ -97,6 +100,7 @@ async function fixThumbnail(content, block, roundNumber, url) {
             carLine: 'empty',
             archiveRoot: ARCHIVE_DIR,
             archiveAlways: true,
+            grab: grabFromVideo,
             choose: process.stdin.isTTY ? interactiveChooser() : autoChooser,
             progress,
             signal: controller.signal,
