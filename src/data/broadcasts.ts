@@ -1942,6 +1942,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.JEREZ_MOTO,
                 url: 'https://youtu.be/hY1dzjVg8eM?t=1129',
+                thumb: '/custom-thumbs/25s4-r4-jerez-moto.jpg',
             },
             {
                 ...tracks.ARAGON_OUTER,
