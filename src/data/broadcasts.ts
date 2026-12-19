@@ -736,6 +736,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.OKAYAMA,
                 url: 'https://youtu.be/G2eMDQSJK24?t=971',
+                thumb: '/custom-thumbs/20s3-r6-okayama.jpg',
             },
             {
                 ...tracks.COTA,
@@ -764,6 +765,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.SONOMA_CUP,
                 url: 'https://youtu.be/IxJ-IMKppRE?t=942',
+                thumb: '/custom-thumbs/20s3-r13-sonoma-cup.jpg',
             },
         ],
     },
@@ -1484,6 +1486,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.SONOMA_CUP,
                 url: 'https://youtu.be/2NxAvNbQnxQ?t=884',
+                thumb: '/custom-thumbs/23s4-r5-sonoma-cup.jpg',
             },
             {
                 ...tracks.CHARLOTTE_ROVAL,
@@ -1500,6 +1503,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.JEREZ_MOTO,
                 url: 'https://youtu.be/v3oV2QL2jO4?t=600',
+                thumb: '/custom-thumbs/23s4-r9-jerez-moto.jpg',
             },
             {
                 ...tracks.TWIN_RING_MOTEGI,
@@ -1508,10 +1512,12 @@ const broadcasts: any[] = [
             {
                 ...tracks.DAYTONA_NASCAR_ROAD,
                 url: 'https://youtu.be/ZyEw8seXcNA?t=856',
+                thumb: '/custom-thumbs/23s4-r11-daytona-nascar-road.jpg',
             },
             {
                 ...tracks.LONG_BEACH,
                 url: 'https://youtu.be/ynpkiUKqZdc?t=503',
+                thumb: '/custom-thumbs/23s4-r12-long-beach.jpg',
             },
             {
                 ...tracks.MUGELLO,
@@ -2049,6 +2055,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.TWIN_RING_MOTEGI,
                 url: 'https://youtu.be/ItBNyzGz854?t=355',
+                thumb: '/custom-thumbs/26s2-r2-twin-ring-motegi.jpg',
             },
             {
                 ...tracks.ADELAIDE_STREET_CIRCUIT,
@@ -2073,6 +2080,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.BATHURST,
                 url: 'https://youtu.be/LIVDszbeJfA?t=187',
+                thumb: '/custom-thumbs/26s2-r8-bathurst.jpg',
             },
             {
                 ...tracks.LIME_ROCK_CLASSIC,
