@@ -1,6 +1,11 @@
 // @vitest-environment node
 import { describe, it, expect } from 'vitest';
-import { checkYtDlpAvailable, searchYouTube, parseSearchOutput } from '../lib/yt-search.mjs';
+import {
+    checkYtDlpAvailable,
+    searchYouTube,
+    parseSearchOutput,
+    hasAired,
+} from '../lib/yt-search.mjs';
 
 const FIXTURE_OUTPUT = [
     'g7SyuYWPLB0\tIMSA Vintage Series | 2026 Season 3 | Round 1 | Phillip Island | iRacing\t@GSRCBroadcasting\t4380',
@@ -18,7 +23,15 @@ describe('parseSearchOutput', () => {
             title: 'IMSA Vintage Series | 2026 Season 3 | Round 1 | Phillip Island | iRacing',
             uploaderId: '@GSRCBroadcasting',
             duration: 4380,
+            liveStatus: null,
         });
+    });
+
+    it('reads the live status when yt-dlp prints one', () => {
+        const [r] = parseSearchOutput(
+            'U0JxPVmlJPk\tIMSA Vintage Series | 2027 S1 Opener | VIR\t@GSRCBroadcasting\tNA\tis_upcoming',
+        );
+        expect(r).toMatchObject({ id: 'U0JxPVmlJPk', duration: null, liveStatus: 'is_upcoming' });
     });
 
     it('skips blank lines', () => {
@@ -33,6 +46,18 @@ describe('parseSearchOutput', () => {
 
     it('returns an empty array for empty output', () => {
         expect(parseSearchOutput('')).toEqual([]);
+    });
+});
+
+describe('hasAired', () => {
+    it('is false for a scheduled stream and one still live', () => {
+        expect(hasAired({ liveStatus: 'is_upcoming' })).toBe(false);
+        expect(hasAired({ liveStatus: 'is_live' })).toBe(false);
+    });
+    it('is true for a finished stream or an ordinary video', () => {
+        expect(hasAired({ liveStatus: 'was_live' })).toBe(true);
+        expect(hasAired({ liveStatus: 'not_live' })).toBe(true);
+        expect(hasAired({ liveStatus: null })).toBe(true);
     });
 });
 
@@ -64,6 +89,7 @@ describe('searchYouTube', () => {
         expect(calls[0].file).toBe('yt-dlp');
         expect(calls[0].args).toContain('ytsearch5:imsa vintage 2026 s3');
         expect(calls[0].args).toContain('--flat-playlist');
+        expect(calls[0].args.at(-1)).toContain('%(live_status)s');
         expect(results).toHaveLength(3);
         expect(results[0].uploaderId).toBe('@GSRCBroadcasting');
     });

@@ -23,7 +23,7 @@ import {
 import { loadCarDetectorShowing } from './lib/car-detector.mjs';
 import { createProgress, cleanUpOnCancel } from './lib/progress.mjs';
 import { interactiveChooser, autoChooser } from './lib/frame-picker.mjs';
-import { checkYtDlpAvailable, searchYouTube } from './lib/yt-search.mjs';
+import { checkYtDlpAvailable, searchYouTube, hasAired } from './lib/yt-search.mjs';
 import { prompt } from './lib/prompt.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -158,9 +158,21 @@ async function main() {
     }
     const channelResults = results.filter((r) => r.uploaderId === CHANNEL_HANDLE);
     const totalRounds = block.entries.length;
-    const matches = channelResults.filter((r) =>
+    const roundResults = channelResults.filter((r) =>
         titleMatchesRound(r.title, roundNumber, totalRounds),
     );
+    // A scheduled stream only has YouTube's grey placeholder, and the site
+    // already shows a dated placeholder for it: wait until it has aired.
+    const matches = roundResults.filter(hasAired);
+    if (matches.length === 0 && roundResults.length > 0) {
+        const status = roundResults.some((r) => r.liveStatus === 'is_live')
+            ? 'is live now'
+            : 'is scheduled but has not aired yet';
+        console.log(
+            `Round ${roundNumber} (${entry.trackKey}) ${status}. Run this again after the race.`,
+        );
+        return;
+    }
 
     let chosen;
     if (matches.length === 1) {

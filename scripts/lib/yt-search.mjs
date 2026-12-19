@@ -10,21 +10,22 @@ function checkYtDlpAvailable(execFn = execFileSync) {
     }
 }
 
-// Parses tab-separated `id\ttitle\tuploaderId\tduration` lines (as printed
-// by yt-dlp's --print) into result objects. Blank lines are skipped; a
-// non-numeric duration (e.g. "NA") becomes null.
+// Parses tab-separated `id\ttitle\tuploaderId\tduration\tliveStatus` lines
+// (as printed by yt-dlp's --print) into result objects. Blank lines are
+// skipped; a non-numeric duration and a live status of "NA" become null.
 function parseSearchOutput(output) {
     return output
         .split('\n')
         .filter((line) => line.trim() !== '')
         .map((line) => {
-            const [id, title, uploaderId, durationStr] = line.split('\t');
+            const [id, title, uploaderId, durationStr, liveStatus] = line.split('\t');
             const duration = Number(durationStr);
             return {
                 id,
                 title,
                 uploaderId,
                 duration: Number.isFinite(duration) ? duration : null,
+                liveStatus: liveStatus && liveStatus !== 'NA' ? liveStatus : null,
             };
         });
 }
@@ -36,10 +37,17 @@ function searchYouTube(query, count, execFn = execFileSync) {
         `ytsearch${count}:${query}`,
         '--flat-playlist',
         '--print',
-        '%(id)s\t%(title)s\t%(uploader_id)s\t%(duration)s',
+        '%(id)s\t%(title)s\t%(uploader_id)s\t%(duration)s\t%(live_status)s',
     ];
     const output = execFn('yt-dlp', args, { encoding: 'utf8' });
     return parseSearchOutput(output);
 }
 
-export { checkYtDlpAvailable, searchYouTube, parseSearchOutput };
+// Whether a search result's broadcast has happened: a stream that is only
+// scheduled (YouTube shows a grey placeholder for it) or still live has no
+// recording to link or grab frames from yet.
+function hasAired(result) {
+    return result.liveStatus !== 'is_upcoming' && result.liveStatus !== 'is_live';
+}
+
+export { checkYtDlpAvailable, searchYouTube, parseSearchOutput, hasAired };
