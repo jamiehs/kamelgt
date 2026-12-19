@@ -195,9 +195,20 @@ export async function grabFromVideo(
         log(`  Download failed (${shortError(err)}); streaming frames instead.`);
         return io.stream(videoUrl, tempDir, { detector, log, progress, signal });
     }
+    const duration = io.duration(video);
+    if (duration === null) {
+        // Kept, not deleted: delete working-data/videos/<file> to download again.
+        log(`  The video can't be read (${path.basename(video)}); streaming frames instead.`);
+        return io.stream(videoUrl, tempDir, { detector, log, progress, signal });
+    }
     const t = startSecondsFromUrl(videoUrl);
     const step = progress.step('  Finding the pace lap');
-    const lap = await findPaceLap(video, t, tempDir, io);
+    let lap = null;
+    try {
+        lap = await findPaceLap(video, t, tempDir, io);
+    } catch (err) {
+        log(`  Pace lap: ${shortError(err)}`);
+    }
     step.done(lap ? 'found' : 'not found');
     let pace = [];
     if (lap) {
@@ -208,11 +219,18 @@ export async function grabFromVideo(
     } else {
         log('  Pace lap not found; showing race frames only.');
     }
-    const times = burstTimes(middleOutTimes(t, io.duration(video), BURSTS, io.random));
-    const bursts = times.map((s) => ({
-        seconds: s,
-        file: io.extract(video, s, path.join(tempDir, `frame-${s}.jpg`)),
-    }));
+    const times = burstTimes(middleOutTimes(t, duration, BURSTS, io.random));
+    const bursts = [];
+    for (const s of times) {
+        try {
+            bursts.push({
+                seconds: s,
+                file: io.extract(video, s, path.join(tempDir, `frame-${s}.jpg`)),
+            });
+        } catch (err) {
+            log(`  frame at ${clock(s)}: ${shortError(err)}`);
+        }
+    }
     const frames = [...pace, ...bursts];
     const candidates = await scoreCandidates(frames, { detector, log, progress, score: io.score });
     log(`  ${candidates.length} of ${frames.length} frames show racing.`);

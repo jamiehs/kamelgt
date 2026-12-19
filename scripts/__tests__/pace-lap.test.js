@@ -154,6 +154,45 @@ describe('grabFromVideo', () => {
         expect(log).toHaveBeenCalledWith(expect.stringContaining('streaming frames instead'));
     });
 
+    it('treats a pace lap that cannot be read as not found', async () => {
+        const broken = io({
+            extract: (video, seconds, dest) => {
+                if (dest.includes('card-')) throw new Error('ffmpeg: Invalid data');
+                return dest;
+            },
+        });
+        const c = await grabFromVideo(URL, '/t', { ...ids, detector, io: broken });
+        expect(c).toHaveLength(16);
+    });
+
+    it('skips a race frame that cannot be read', async () => {
+        let failed = false;
+        const broken = io({
+            extract: (video, seconds, dest) => {
+                if (dest.includes('frame-') && !failed) {
+                    failed = true;
+                    throw new Error('ffmpeg: Invalid data');
+                }
+                return dest;
+            },
+        });
+        const c = await grabFromVideo(URL, '/t', { ...ids, detector, io: broken });
+        expect(c).toHaveLength(19);
+    });
+
+    it("streams when the video can't be read at all", async () => {
+        const log = vi.fn();
+        const stream = vi.fn(async () => ['streamed']);
+        const c = await grabFromVideo(URL, '/t', {
+            ...ids,
+            detector,
+            log,
+            io: io({ duration: () => null, stream }),
+        });
+        expect(c).toEqual(['streamed']);
+        expect(log).toHaveBeenCalledWith(expect.stringContaining("can't be read"));
+    });
+
     it('stops, without streaming, when the download is cancelled', async () => {
         const controller = new AbortController();
         controller.abort();
