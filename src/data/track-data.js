@@ -2162,6 +2162,13 @@ export const VIR = {
         ],
         nissangtpzxt: [
             {
+                file: 'vir/F122_NZXT_VIR_1-3_RAIN_Q.sto',
+                comment: QUAL,
+            },
+            {
+                file: 'vir/F122_NZXT_VIR_1-3_RAIN.sto',
+            },
+            {
                 file: 'vir/F122_NZXT_VIR_1-1_Q.sto',
                 comment: QUAL,
             },
