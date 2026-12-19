@@ -14,6 +14,7 @@ const firstWeekDate = new Date(
 );
 const seasonTag = getSeasonTag(firstWeekDate);
 import broadcasts from './data/broadcasts';
+import { seasonFromSearch, searchWithSeason } from './seasonParam';
 import { VCR_DISCORD_URL } from './data/constants';
 import DiscordIcon from './images/Discord-Logo-Color.svg?react';
 import DownloadSetupIcon from './images/download-setup.svg?react';
@@ -47,7 +48,11 @@ class App extends React.Component<object, AppState> {
         super(props);
         this.state = {
             currentWeekData: getCurrentWeekData(seasonSetups),
-            broadcastsSeason: getCurrentBroadcastSeason(broadcasts).id,
+            broadcastsSeason: seasonFromSearch(
+                window.location.search,
+                broadcasts.map((season) => season.id),
+                getCurrentBroadcastSeason(broadcasts).id,
+            ),
             broadcastSearchQuery: '',
             broadcastSearchResults: [],
         };
@@ -75,6 +80,15 @@ class App extends React.Component<object, AppState> {
         this.setState({
             broadcastsSeason: selectedSeason,
         });
+        // Remember it in the URL (without a reload or a Back entry) so a refresh
+        // or a shared link opens the same season.
+        const { pathname, search, hash } = window.location;
+        const nextSearch = searchWithSeason(
+            search,
+            selectedSeason,
+            getCurrentBroadcastSeason(broadcasts).id,
+        );
+        window.history.replaceState(window.history.state, '', pathname + nextSearch + hash);
     }
 
     handleSearch(event: React.ChangeEvent<HTMLInputElement>) {
