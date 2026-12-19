@@ -1842,7 +1842,8 @@ const broadcasts: any[] = [
             },
             {
                 ...tracks.ROAD_AMERICA,
-                url: 'https://youtu.be/payYYy-VpsE?t=946',
+                title: 'Road America 500',
+                url: 'https://youtu.be/V4lalXoLm-Y?t=1475',
             },
             {
                 ...tracks.INDY_ROAD,
