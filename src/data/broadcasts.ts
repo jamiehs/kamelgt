@@ -1976,6 +1976,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.ALGARVE,
                 url: 'https://youtu.be/wmymLzTU9fg?t=562',
+                thumb: '/custom-thumbs/25s4-r12-algarve.jpg',
             },
         ],
     },
