@@ -2122,6 +2122,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.WATKINS_GLEN_CLASSIC_BOOT,
                 url: 'https://youtu.be/ksmw6atYu3g?t=866',
+                thumb: '/custom-thumbs/26s3-r4-watkins-glen-classic-boot.jpg',
             },
             {
                 ...tracks.OSCHERSLEBEN,
@@ -2134,6 +2135,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.TSUKUBA,
                 url: 'https://youtu.be/VuDys9s_BLo?t=488',
+                thumb: '/custom-thumbs/26s3-r7-tsukuba.jpg',
             },
             {
                 ...tracks.NURBURGRING_GP_BES_WEC,
@@ -2146,6 +2148,7 @@ const broadcasts: any[] = [
             {
                 ...tracks.WILLOW_SPRINGS,
                 url: 'https://youtu.be/X4t9hDEw9vk?t=477',
+                thumb: '/custom-thumbs/26s3-r10-willow-springs.jpg',
             },
             {
                 ...tracks.OULTON_PARK_INTL_NO_CHICANES,
@@ -2174,22 +2177,27 @@ const broadcasts: any[] = [
             {
                 ...tracks.QUALCOMM_CIRCUIT,
                 url: 'https://youtu.be/aouM7ZSXnF0?t=475',
+                thumb: '/custom-thumbs/26s4-r3-qualcomm-circuit.jpg',
             },
             {
                 ...tracks.INDY_ROAD,
                 url: 'https://youtu.be/9NO6ilV0uSY?t=477',
+                thumb: '/custom-thumbs/26s4-r4-indy-road.jpg',
             },
             {
                 ...tracks.SNETTERTON_200,
                 url: 'https://youtu.be/Iq5pBoCxFhs?t=478',
+                thumb: '/custom-thumbs/26s4-r5-snetterton-200.jpg',
             },
             {
                 ...tracks.SEBRING,
                 url: 'https://youtu.be/hBGWShyvEBQ?t=477',
+                thumb: '/custom-thumbs/26s4-r6-sebring.jpg',
             },
             {
                 ...tracks.SANDOWN,
                 url: 'https://youtu.be/OwKIy4ZZuv8?t=476',
+                thumb: '/custom-thumbs/26s4-r7-sandown.jpg',
             },
             {
                 ...tracks.DAYTONA_ROAD,
